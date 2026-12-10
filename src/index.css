@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+:root {
+  --stub-backdrop: #0D0D0F;
+  --stub-backdrop-base: #0D0D0F;
+  --stub-ui-surface: #17171B;
+  --stub-ui-surface-alt: #222228;
+  --stub-ui-text: #F5F4EF;
+  --stub-ui-muted: #9E9DA4;
+  --stub-ui-border: rgba(255, 255, 255, 0.12);
+  --stub-paper: #F7F5EE;
+  --stub-paper-solid: #F7F5EE;
+  --stub-ink: #111113;
+  --stub-ink-muted: rgba(17, 17, 19, 0.62);
+  --stub-paper-border: rgba(17, 17, 19, 0.16);
+  --stub-accent: #D94E28;
+  --stub-glass-blur: 0px;
+  --stub-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--stub-backdrop);
+  color: var(--stub-ui-text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  background: var(--stub-backdrop);
+  color: var(--stub-ui-text);
+  transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.receipt-font {
+  font-family: var(--stub-font-family);
+}
+
+/* Optional Liquid Glass surface (only active when user toggles it on) */
+.stub-glass-surface {
+  backdrop-filter: blur(var(--stub-glass-blur));
+  -webkit-backdrop-filter: blur(var(--stub-glass-blur));
+}
+
+/* Pure CSS serrated zig-zag edges */
+.edge-serrated-top {
+  height: 10px;
+  width: 100%;
+  background:
+    linear-gradient(-135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+  transform: rotate(180deg);
+}
+
+.edge-serrated-bottom {
+  height: 10px;
+  width: 100%;
+  background:
+    linear-gradient(-135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+}
+
+.edge-perforated-top {
+  height: 8px;
+  width: 100%;
+  background-image: radial-gradient(circle at 7px 0px, transparent 4px, var(--stub-paper) 4.5px);
+  background-size: 14px 8px;
+  background-repeat: repeat-x;
+}
+
+.edge-perforated-bottom {
+  height: 8px;
+  width: 100%;
+  background-image: radial-gradient(circle at 7px 8px, transparent 4px, var(--stub-paper) 4.5px);
+  background-size: 14px 8px;
+  background-repeat: repeat-x;
+}
+
+/* Ultra-lightweight SVG data-URI paper grain */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+@keyframes stub-print-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -32px, 0) scaleY(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0) scaleY(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+.animate-stub-print {
+  animation: stub-print-slide 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+@keyframes stamp-thud {
+  0% {
+    opacity: 0;
+    transform: scale(1.55) rotate(-13deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-5deg);
+  }
+  100% {
+    opacity: 0.96;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+.animate-stamp-thud {
+  animation: stamp-thud 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes splash-fade {
+  0% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-splash-fade {
+  animation: splash-fade 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stub-print,
+  .animate-stamp-thud,
+  .animate-splash-fade {
+    animation: none;
+  }
+}
+
+.drawer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--stub-ui-border) transparent;
+}

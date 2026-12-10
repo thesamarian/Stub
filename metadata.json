@@ -1,0 +1,6 @@
+{
+  "name": "Stub",
+  "description": "Track what you claimed you would do today versus what actually happened, and tear off your daily receipt stub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,569 @@
+import { Check, Copy, Download, RotateCcw, Scissors } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent,
+} from 'react';
+import { STAMP_PRESETS } from '../constants/themes';
+import type { SavedStub, ThemeConfig } from '../types';
+import {
+  playPaperRip,
+  playTearDragTick,
+  triggerHaptic,
+} from '../utils/audio';
+
+interface ReceiptStubProps {
+  stub: SavedStub;
+  theme: ThemeConfig;
+  isPreview?: boolean;
+  isPrinted: boolean;
+  isTorn: boolean;
+  soundMuted: boolean;
+  onSelectStamp?: (stamp: string) => void;
+  onChangeNote?: (note: string) => void;
+  onTearComplete?: () => void;
+  onExportPng: (stub: SavedStub) => void;
+  onCopyText: (stub: SavedStub) => void;
+  onStartNewStub?: () => void;
+  copied?: boolean;
+}
+
+export function ReceiptStub({
+  stub,
+  theme,
+  isPreview = false,
+  isPrinted,
+  isTorn,
+  soundMuted,
+  onSelectStamp,
+  onChangeNote,
+  onTearComplete,
+  onExportPng,
+  onCopyText,
+  onStartNewStub,
+  copied = false,
+}: ReceiptStubProps) {
+  const [tearProgress, setTearProgress] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [stampAnimKey, setStampAnimKey] = useState(0);
+  const [customStampInput, setCustomStampInput] = useState('');
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const startXRef = useRef<number>(0);
+  const directionRef = useRef<1 | -1>(1);
+  const lastFeedbackStepRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isPrinted && !isTorn) {
+      setTearProgress(0);
+      setDragging(false);
+      lastFeedbackStepRef.current = 0;
+    }
+  }, [isPrinted, isTorn]);
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isPrinted || isTorn || isPreview) return;
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    startXRef.current = e.clientX;
+    lastFeedbackStepRef.current = 0;
+    const relX = e.clientX - rect.left;
+    directionRef.current = relX > rect.width * 0.55 ? -1 : 1;
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragging || !trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    const usableWidth = Math.max(rect.width * 0.72, 120);
+    const delta = (e.clientX - startXRef.current) * directionRef.current;
+    const progress = Math.max(0, Math.min(1, delta / usableWidth));
+    setTearProgress(progress);
+
+    // Drag-responsive tear audio + subtle haptic pulse every ~12% travel
+    const step = Math.floor(progress * 8);
+    if (step > lastFeedbackStepRef.current && progress < 0.82) {
+      lastFeedbackStepRef.current = step;
+      playTearDragTick(soundMuted, progress);
+      triggerHaptic(8);
+    }
+
+    if (progress >= 0.82) {
+      setDragging(false);
+      setTearProgress(1);
+      playPaperRip(soundMuted);
+      triggerHaptic([30, 20, 45]);
+      onTearComplete?.();
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (!dragging) return;
+    setDragging(false);
+    if (tearProgress < 0.82) {
+      setTearProgress(0);
+      lastFeedbackStepRef.current = 0;
+    }
+  };
+
+  const handleCustomStampSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = customStampInput.trim().toUpperCase().slice(0, 16);
+    if (!cleaned || !onSelectStamp) return;
+    setStampAnimKey((k) => k + 1);
+    onSelectStamp(cleaned);
+    setCustomStampInput('');
+  };
+
+  const renderTopEdge = () => {
+    if (theme.edge === 'serrated') return <div className="edge-serrated-top" />;
+    if (theme.edge === 'perforated') return <div className="edge-perforated-top" />;
+    return (
+      <div
+        className="h-2 w-full rounded-t-md"
+        style={{ backgroundColor: 'var(--stub-paper)' }}
+      />
+    );
+  };
+
+  const renderBottomEdge = () => {
+    if (theme.edge === 'serrated') return <div className="edge-serrated-bottom" />;
+    if (theme.edge === 'perforated') return <div className="edge-perforated-bottom" />;
+    return (
+      <div
+        className="h-2 w-full rounded-b-md"
+        style={{ backgroundColor: 'var(--stub-paper)' }}
+      />
+    );
+  };
+
+  const detachedOffset = isTorn ? 18 : tearProgress * 14;
+  const detachedRotate = isTorn
+    ? -1.3
+    : tearProgress * -1.8 * directionRef.current;
+
+  const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
+
+  return (
+    <div className="w-full">
+      <div
+        className={`relative mx-auto w-full max-w-[400px] select-none ${
+          isPrinted && !isPreview ? 'animate-stub-print' : ''
+        }`}
+      >
+        {renderTopEdge()}
+
+        {/* Upper Receipt Body */}
+        <div
+          className={`receipt-font relative px-5 pt-4 pb-5 shadow-xl ${glassClass} ${
+            theme.grain ? 'paper-grain' : ''
+          }`}
+          style={{
+            backgroundColor: 'var(--stub-paper)',
+            color: 'var(--stub-ink)',
+          }}
+        >
+          {/* Receipt Header */}
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xl font-bold tracking-tight">STUB</span>
+            <span
+              className="text-xs font-medium tabular-nums"
+              style={{ color: 'var(--stub-ink-muted)' }}
+            >
+              {stub.serial} · {stub.displayDate}
+            </span>
+          </div>
+          <p
+            className="mt-0.5 text-[11px] font-semibold tracking-wider uppercase"
+            style={{ color: 'var(--stub-ink-muted)' }}
+          >
+            ISSUED TO: {stub.moniker}
+          </p>
+
+          <div
+            className="my-3.5 border-b"
+            style={{ borderColor: 'var(--stub-paper-border)' }}
+          />
+
+          {/* Claims Section */}
+          <div>
+            <p
+              className="text-[11px] font-bold tracking-wider"
+              style={{ color: 'var(--stub-ink-muted)' }}
+            >
+              CLAIMED FOR TODAY
+            </p>
+            {stub.claims.length === 0 ? (
+              <p
+                className="mt-2 text-xs italic"
+                style={{ color: 'var(--stub-ink-muted)' }}
+              >
+                {isPreview
+                  ? 'Add up to 3 claims to preview your stub...'
+                  : 'No claims locked.'}
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-2.5">
+                {stub.claims.map((c) => {
+                  const isDone = c.status === 'done';
+                  const isMissed = c.status === 'missed';
+                  return (
+                    <li key={c.id} className="flex items-start gap-2.5 text-sm">
+                      <span
+                        className="mt-0.5 shrink-0 text-[11px] font-bold tracking-wider"
+                        style={{
+                          color: isDone
+                            ? 'var(--stub-accent)'
+                            : 'var(--stub-ink-muted)',
+                        }}
+                      >
+                        {isDone ? '[DONE]' : isMissed ? '[MISSED]' : '[OPEN]'}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`leading-snug ${
+                            isMissed ? 'line-through opacity-60' : ''
+                          }`}
+                        >
+                          {c.text}
+                        </p>
+                        {isMissed && c.missReason && (
+                          <p
+                            className="mt-0.5 text-[11px] font-semibold"
+                            style={{ color: 'var(--stub-accent)' }}
+                          >
+                            Reason: {c.missReason}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          {/* Unplanned / Side Quests */}
+          {stub.sideQuests.length > 0 && (
+            <div className="mt-4">
+              <p
+                className="text-[11px] font-bold tracking-wider"
+                style={{ color: 'var(--stub-ink-muted)' }}
+              >
+                UNPLANNED / SIDE QUESTS
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {stub.sideQuests.map((q) => (
+                  <li key={q.id} className="flex items-start gap-2 text-xs">
+                    <span
+                      className="font-bold"
+                      style={{ color: 'var(--stub-accent)' }}
+                    >
+                      +
+                    </span>
+                    <span className="leading-snug">{q.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Stamp Selector + Custom Stamp Input (active when printed and not yet torn) */}
+          {isPrinted && !isTorn && !isPreview && onSelectStamp && (
+            <div
+              className="mt-4 border-t pt-3"
+              style={{ borderColor: 'var(--stub-paper-border)' }}
+            >
+              <p
+                className="text-[11px] font-bold tracking-wider"
+                style={{ color: 'var(--stub-ink-muted)' }}
+              >
+                STAMP
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {STAMP_PRESETS.map((option) => {
+                  const active = stub.stamp === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setStampAnimKey((k) => k + 1);
+                        onSelectStamp(option);
+                      }}
+                      className="min-h-[36px] rounded border px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap transition-transform active:scale-95"
+                      style={{
+                        borderColor: active
+                          ? 'var(--stub-accent)'
+                          : 'var(--stub-paper-border)',
+                        backgroundColor: active
+                          ? 'var(--stub-accent)'
+                          : 'transparent',
+                        color: active ? '#FFFFFF' : 'var(--stub-ink)',
+                      }}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <form
+                onSubmit={handleCustomStampSubmit}
+                className="mt-2 flex gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={customStampInput}
+                  onChange={(e) => setCustomStampInput(e.target.value)}
+                  maxLength={16}
+                  placeholder="+ Custom Stamp... (max 16)"
+                  aria-label="Custom stamp text"
+                  className="min-h-[38px] flex-1 rounded border bg-transparent px-2.5 text-xs uppercase outline-none"
+                  style={{
+                    borderColor: 'var(--stub-paper-border)',
+                    color: 'var(--stub-ink)',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={!customStampInput.trim()}
+                  className="min-h-[38px] rounded px-3 text-[11px] font-bold uppercase whitespace-nowrap disabled:opacity-40"
+                  style={{
+                    backgroundColor: 'var(--stub-accent)',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  Apply
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+
+        {/* Perforation Tear Track */}
+        <div
+          ref={trackRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className={`relative flex h-12 items-center justify-center overflow-hidden ${glassClass} ${
+            isPrinted && !isTorn && !isPreview
+              ? 'cursor-grab active:cursor-grabbing'
+              : ''
+          }`}
+          style={{
+            backgroundColor: 'var(--stub-paper)',
+            touchAction: isPrinted && !isTorn && !isPreview ? 'none' : 'auto',
+          }}
+          aria-label={
+            isPrinted && !isTorn
+              ? 'Swipe across perforation line to tear off stub'
+              : undefined
+          }
+        >
+          <span
+            className="pointer-events-none absolute -left-2.5 h-5 w-5 rounded-full"
+            style={{ background: 'var(--stub-backdrop-base)' }}
+          />
+          <span
+            className="pointer-events-none absolute -right-2.5 h-5 w-5 rounded-full"
+            style={{ background: 'var(--stub-backdrop-base)' }}
+          />
+
+          <div
+            className="mx-4 w-full border-t-2 border-dashed"
+            style={{ borderColor: 'var(--stub-paper-border)' }}
+          />
+
+          {tearProgress > 0 && !isTorn && (
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 opacity-20"
+              style={{
+                width: `${tearProgress * 100}%`,
+                backgroundColor: 'var(--stub-accent)',
+              }}
+            />
+          )}
+
+          {isPrinted && !isTorn && !isPreview && (
+            <div
+              className="pointer-events-none absolute flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase"
+              style={{
+                backgroundColor: 'var(--stub-paper-solid)',
+                color: 'var(--stub-accent)',
+              }}
+            >
+              <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {tearProgress > 0.08
+                  ? `Tearing ${Math.round(tearProgress * 100)}%`
+                  : 'Swipe across to tear'}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Detachable Tear-Off Bottom Stub */}
+        <div
+          className="transition-transform duration-200 ease-out"
+          style={{
+            transform: `translate3d(0, ${detachedOffset}px, 0) rotate(${detachedRotate}deg)`,
+            willChange: 'transform',
+          }}
+        >
+          <div
+            className={`receipt-font relative px-5 pt-3 pb-5 shadow-xl ${glassClass} ${
+              theme.grain ? 'paper-grain' : ''
+            }`}
+            style={{
+              backgroundColor: 'var(--stub-paper)',
+              color: 'var(--stub-ink)',
+            }}
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p
+                  className="text-[11px] font-bold tracking-wider"
+                  style={{ color: 'var(--stub-ink-muted)' }}
+                >
+                  COMPLETION
+                </p>
+                <p className="mt-0.5 text-4xl font-bold tabular-nums leading-none">
+                  {stub.honestyRate}%
+                </p>
+              </div>
+
+              {/* Stamp */}
+              <div
+                key={stampAnimKey}
+                className="animate-stamp-thud shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase"
+                style={{
+                  borderColor: 'var(--stub-accent)',
+                  color: 'var(--stub-accent)',
+                }}
+              >
+                {stub.stamp}
+              </div>
+            </div>
+
+            {/* Editable Personal Note / Reflection */}
+            <div className="mt-3.5">
+              {isPrinted && !isTorn && !isPreview && onChangeNote ? (
+                <div>
+                  <label
+                    htmlFor="stub-personal-note"
+                    className="block text-[10px] font-bold tracking-wider uppercase"
+                    style={{ color: 'var(--stub-ink-muted)' }}
+                  >
+                    PERSONAL NOTE / REFLECTION
+                  </label>
+                  <input
+                    id="stub-personal-note"
+                    type="text"
+                    maxLength={110}
+                    value={stub.note}
+                    onChange={(e) => onChangeNote(e.target.value)}
+                    placeholder="Add a brief note for today..."
+                    className="mt-1 min-h-[38px] w-full rounded border bg-transparent px-2.5 text-xs font-medium outline-none"
+                    style={{
+                      borderColor: 'var(--stub-paper-border)',
+                      color: 'var(--stub-ink)',
+                    }}
+                  />
+                </div>
+              ) : (
+                <p className="text-xs font-medium leading-relaxed">
+                  {stub.note}
+                </p>
+              )}
+            </div>
+          </div>
+          {renderBottomEdge()}
+        </div>
+      </div>
+
+      {/* Accessible tap fallback for non-drag users */}
+      {isPrinted && !isTorn && !isPreview && (
+        <div className="mx-auto mt-3 flex max-w-[400px] justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              playPaperRip(soundMuted);
+              triggerHaptic([30, 20, 45]);
+              onTearComplete?.();
+            }}
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium underline underline-offset-4 opacity-75 hover:opacity-100"
+            style={{ color: 'var(--stub-ui-text)' }}
+          >
+            <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Or tap here to tear stub</span>
+          </button>
+        </div>
+      )}
+
+      {/* Post-tear Action Bar */}
+      {isTorn && (
+        <div className="mx-auto mt-6 flex max-w-[400px] flex-col gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onExportPng(stub)}
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform active:scale-95"
+              style={{
+                backgroundColor: 'var(--stub-accent)',
+                color: '#FFFFFF',
+              }}
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Save PNG</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onCopyText(stub)}
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-transform active:scale-95"
+              style={{
+                backgroundColor: 'var(--stub-ui-surface)',
+                borderColor: 'var(--stub-ui-border)',
+                color: 'var(--stub-ui-text)',
+              }}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <span>Copy Text</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {onStartNewStub && (
+            <button
+              type="button"
+              onClick={onStartNewStub}
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition-transform active:scale-95"
+              style={{
+                backgroundColor: 'var(--stub-ui-surface)',
+                borderColor: 'var(--stub-ui-border)',
+                color: 'var(--stub-ui-text)',
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Stub</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
