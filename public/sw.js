@@ -1,13 +1,14 @@
-const CACHE_NAME = 'stub-offline-v2';
+const CACHE_NAME = 'stub-offline-v3';
+const BASE_PATH = '/Stub';
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  '/apple-touch-icon.png',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
+  `${BASE_PATH}/`,
+  `${BASE_PATH}/index.html`,
+  `${BASE_PATH}/manifest.json`,
+  `${BASE_PATH}/icon.svg`,
+  `${BASE_PATH}/apple-touch-icon.png`,
+  `${BASE_PATH}/pwa-192x192.png`,
+  `${BASE_PATH}/pwa-512x512.png`,
+  `${BASE_PATH}/pwa-maskable-512x512.png`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -88,7 +89,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() =>
           caches
-            .match('/index.html')
+            .match(`${BASE_PATH}/index.html`)
             .then((cached) => cached || new Response('', { status: 504 }))
         )
     );
