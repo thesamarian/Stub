@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.thesamarian.twa",
+        "sha256_cert_fingerprints": ["11:42:31:4D:39:CC:93:8C:5B:07:93:B9:12:C0:D9:E9:2F:A1:A8:20:61:A0:13:8C:07:25:48:C3:23:B0:FF:B7"]
+      }
+    }]
