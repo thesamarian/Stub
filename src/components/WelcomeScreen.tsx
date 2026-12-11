@@ -7,8 +7,10 @@ interface WelcomeScreenProps {
 }
 
 export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
-  const [moniker, setMoniker] = useState(
-    initialMoniker === 'LOCAL USER' ? '' : initialMoniker
+ const [moniker, setMoniker] = useState(
+    initialMoniker === 'LOCAL USER' || initialMoniker === 'Stranger'
+      ? ''
+      : initialMoniker
   );
   const [exiting, setExiting] = useState(false);
 
@@ -16,12 +18,11 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
     e.preventDefault();
     if (exiting) return;
     setExiting(true);
-    const cleaned = moniker.trim();
+    const cleaned = moniker.trim() || 'Stranger';
     setTimeout(() => {
       onStart(cleaned);
     }, 240);
   };
-
   return (
     <div
       className={`app-shell flex min-h-[100dvh] items-center justify-center px-5 py-8 transition-all duration-200 ease-out ${
