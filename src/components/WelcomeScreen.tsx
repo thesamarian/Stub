@@ -10,15 +10,24 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
   const [moniker, setMoniker] = useState(
     initialMoniker === 'LOCAL USER' ? '' : initialMoniker
   );
+  const [exiting, setExiting] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = moniker.trim() || 'LOCAL USER';
-    onStart(cleaned);
+    if (exiting) return;
+    setExiting(true);
+    const cleaned = moniker.trim();
+    setTimeout(() => {
+      onStart(cleaned);
+    }, 240);
   };
 
   return (
-    <div className="app-shell flex min-h-[100dvh] items-center justify-center px-5 py-8">
+    <div
+      className={`app-shell flex min-h-[100dvh] items-center justify-center px-5 py-8 transition-all duration-200 ease-out ${
+        exiting ? 'scale-[0.97] opacity-0' : 'scale-100 opacity-100'
+      }`}
+    >
       <div
         className="w-full max-w-sm rounded-2xl border p-6 sm:p-7"
         style={{
@@ -63,7 +72,7 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
             maxLength={24}
             value={moniker}
             onChange={(e) => setMoniker(e.target.value)}
-            placeholder="LOCAL USER"
+            placeholder="Your name"
             className="min-h-[46px] w-full rounded-xl border px-3.5 text-sm outline-none"
             style={{
               backgroundColor: 'var(--stub-ui-surface-alt)',
@@ -74,13 +83,14 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
 
           <button
             type="submit"
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98]"
+            disabled={exiting}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98] disabled:opacity-80"
             style={{
               backgroundColor: 'var(--stub-accent)',
               color: '#FFFFFF',
             }}
           >
-            <span>Start</span>
+            <span>Go</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
