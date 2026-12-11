@@ -20,76 +20,67 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
   return (
     <div className="app-shell flex min-h-[100dvh] items-center justify-center px-5 py-8">
       <div
-        className="w-full max-w-md rounded-2xl border p-6 shadow-2xl sm:p-8"
+        className="w-full max-w-sm rounded-2xl border p-6 sm:p-7"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
           color: 'var(--stub-ui-text)',
         }}
       >
-        <div className="flex items-baseline justify-between">
-          <span className="receipt-font text-2xl font-bold tracking-tight">
-            STUB
-          </span>
-          <span
-            className="text-xs font-medium"
-            style={{ color: 'var(--stub-ui-muted)' }}
-          >
-            Local Only · No Account
-          </span>
+        <div className="receipt-font text-2xl font-bold tracking-tight">
+          STUB
         </div>
 
-        <h1 className="mt-5 text-2xl font-bold tracking-tight leading-snug">
-          Log what you claim. Print what happened.
-        </h1>
         <p
-          className="mt-2.5 text-sm leading-relaxed"
+          className="mt-2 text-xs leading-relaxed"
           style={{ color: 'var(--stub-ui-muted)' }}
         >
-          Lock up to three commitments for the day, record what actually
-          happened, and tear off your receipt stub at night.
+          Stub is completely private and open-source. Please consider{' '}
+          <a
+            href="https://github.com/thesamarian/Stub"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+            style={{ color: 'var(--stub-ui-text)' }}
+          >
+            starring the repo
+          </a>{' '}
+          if you like it!
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="welcome-moniker"
-              className="block text-xs font-semibold tracking-wider uppercase"
-              style={{ color: 'var(--stub-ui-muted)' }}
-            >
-              Your Name / Moniker (Optional)
-            </label>
-            <input
-              id="welcome-moniker"
-              type="text"
-              maxLength={24}
-              value={moniker}
-              onChange={(e) => setMoniker(e.target.value)}
-              placeholder="LOCAL USER"
-              className="mt-1.5 min-h-[48px] w-full rounded-xl border px-3.5 text-sm outline-none"
-              style={{
-                backgroundColor: 'var(--stub-ui-surface-alt)',
-                borderColor: 'var(--stub-ui-border)',
-                color: 'var(--stub-ui-text)',
-              }}
-            />
-            <p
-              className="mt-1.5 text-xs"
-              style={{ color: 'var(--stub-ui-muted)' }}
-            >
-              Printed on your receipt header. Defaults to LOCAL USER.
-            </p>
-          </div>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-3">
+          <label
+            htmlFor="welcome-moniker"
+            className="block text-[11px] font-semibold tracking-wider uppercase"
+            style={{ color: 'var(--stub-ui-muted)' }}
+          >
+            Write your name you want on your stub
+          </label>
+
+          <input
+            id="welcome-moniker"
+            type="text"
+            maxLength={24}
+            value={moniker}
+            onChange={(e) => setMoniker(e.target.value)}
+            placeholder="LOCAL USER"
+            className="min-h-[46px] w-full rounded-xl border px-3.5 text-sm outline-none"
+            style={{
+              backgroundColor: 'var(--stub-ui-surface-alt)',
+              borderColor: 'var(--stub-ui-border)',
+              color: 'var(--stub-ui-text)',
+            }}
+          />
 
           <button
             type="submit"
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98]"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98]"
             style={{
               backgroundColor: 'var(--stub-accent)',
               color: '#FFFFFF',
             }}
           >
-            <span>Start Today’s Stub</span>
+            <span>Start</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
