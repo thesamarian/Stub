@@ -1,4 +1,4 @@
-# Stub
+# Stub <div align="center">
 It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happen, 
 with custom stamps, themes, and a swipe-to-tear stub showing the summary.
 
