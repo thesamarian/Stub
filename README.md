@@ -14,13 +14,18 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 ## App Look
 
 <p align="center">
-  <img src="./stub-home.png" alt="Stub home " width="240" />
-  <img src="./stub-receipt" alt="Stub receipt" width="240" />
+  <img src="./stub-home.png" alt="Stub home claim screen" width="240" />
+  <img src="./stub-receipt.png" alt="Stub receipt" width="240" />
 </p>
 
 ## Themes
 
-* Switch up the receipt and screen look to match your mood—from dark claim mode to paper-style stubs and custom stamps.
+* CHANGE the themes under Customize tab. Ranging from Classic Thermal To Dreamy Cloud To even having the choice to choose the colors yourself !
+
+<p align="center">
+  <img src="./theme-1.png" alt="Stub theme one" width="240" />
+  <img src="./theme-2.png" alt="Stub theme two" width="240" />
+</p>
 
 ## Features
 
