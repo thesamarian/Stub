@@ -26,7 +26,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   classic: {
     id: 'classic',
     name: 'Classic Thermal',
-    subtitle: 'Off-white paper on dark charcoal',
+    subtitle: 'The classic theme of Stub',
     backdropType: 'solid',
     backdropSolid: '#0D0D0F',
     backdropGradA: '#0D0D0F',
@@ -39,7 +39,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   midnight: {
     id: 'midnight',
     name: 'Midnight Void',
-    subtitle: 'Matte charcoal stub, mint ink',
+    subtitle: 'Matte charcoal Stub, mint ink',
     backdropType: 'solid',
     backdropSolid: '#07080A',
     backdropGradA: '#07080A',
@@ -51,8 +51,8 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   dreamy: {
     id: 'dreamy',
-    name: 'Dreamy Cloud',
-    subtitle: 'Lavender-pink dusk & pearl stub',
+    name: 'Lavender',
+    subtitle: 'Lavender-pink gradient',
     backdropType: 'gradient',
     backdropSolid: '#E8DDF7',
     backdropGradA: '#E8DDF7',
@@ -65,7 +65,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   sunset: {
     id: 'sunset',
     name: 'Sunset Peach',
-    subtitle: 'Warm dusk & burnt orange ink',
+    subtitle: 'Light version of Classic Thermal',
     backdropType: 'gradient',
     backdropSolid: '#FBD5BA',
     backdropGradA: '#FBD5BA',
@@ -78,7 +78,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   mint: {
     id: 'mint',
     name: 'Retro Mint',
-    subtitle: '90s pastel sage & cream stock',
+    subtitle: 'Retro Vibe with 90s pastel sage',
     backdropType: 'solid',
     backdropSolid: '#CBE0D3',
     backdropGradA: '#CBE0D3',
@@ -87,6 +87,110 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
     paper: '#F6F4EA',
     ink: '#1C3A2F',
     accent: '#0F766E',
+  },
+  lily: {
+    id: 'lily',
+    name: 'Lily Pond',
+    subtitle: 'Soft petal cream & waterlily violet',
+    backdropType: 'gradient',
+    backdropSolid: '#E7EEF5',
+    backdropGradA: '#E7EEF5',
+    backdropGradB: '#F3E8F7',
+    backdropAngle: 155,
+    paper: '#FCFBF9',
+    ink: '#23273A',
+    accent: '#7C5DFA',
+  },
+  darkPurple: {
+    id: 'darkPurple',
+    name: 'Dark Purple',
+    subtitle: 'Deep amethyst void & neon orchid',
+    backdropType: 'gradient',
+    backdropSolid: '#0D0816',
+    backdropGradA: '#0D0816',
+    backdropGradB: '#1B102E',
+    backdropAngle: 160,
+    paper: '#160E24',
+    ink: '#F3EBFF',
+    accent: '#A855F7',
+  },
+  monochrome: {
+    id: 'monochrome',
+    name: 'Monochrome',
+    subtitle: 'Pure stark contrast, zero distractions',
+    backdropType: 'solid',
+    backdropSolid: '#111111',
+    backdropGradA: '#111111',
+    backdropGradB: '#1E1E1E',
+    backdropAngle: 160,
+    paper: '#FFFFFF',
+    ink: '#000000',
+    accent: '#18181B',
+  },
+  beige: {
+    id: 'beige',
+    name: 'Warm Beige',
+    subtitle: 'Sandstone desk & oat-toned stub',
+    backdropType: 'solid',
+    backdropSolid: '#E6DEC8',
+    backdropGradA: '#E6DEC8',
+    backdropGradB: '#D8CCB0',
+    backdropAngle: 160,
+    paper: '#FBF7EE',
+    ink: '#2E261B',
+    accent: '#9A5B13',
+  },
+  rose: {
+    id: 'rose',
+    name: 'Rose',
+    subtitle: 'Crimson blush & bold rose ink',
+    backdropType: 'gradient',
+    backdropSolid: '#FDE2E7',
+    backdropGradA: '#FDE2E7',
+    backdropGradB: '#F9C5D1',
+    backdropAngle: 160,
+    paper: '#FFF9FA',
+    ink: '#3B111C',
+    accent: '#E11D48',
+  },
+  darkRose: {
+    id: 'darkRose',
+    name: 'Dark Rose',
+    subtitle: 'Velvet wine shadow & glowing crimson',
+    backdropType: 'gradient',
+    backdropSolid: '#14070B',
+    backdropGradA: '#14070B',
+    backdropGradB: '#260C14',
+    backdropAngle: 160,
+    paper: '#1D0A10',
+    ink: '#FFE4EC',
+    accent: '#FB7185',
+  },
+  sky: {
+    id: 'sky',
+    name: 'Sky',
+    subtitle: 'Clear daylight blue & crisp azure',
+    backdropType: 'gradient',
+    backdropSolid: '#DCEEFB',
+    backdropGradA: '#DCEEFB',
+    backdropGradB: '#C2E2FA',
+    backdropAngle: 160,
+    paper: '#F9FCFF',
+    ink: '#12293D',
+    accent: '#0284C7',
+  },
+  darkSky: {
+    id: 'darkSky',
+    name: 'Dark Sky',
+    subtitle: 'Midnight storm blue & electric sky',
+    backdropType: 'gradient',
+    backdropSolid: '#07111C',
+    backdropGradA: '#07111C',
+    backdropGradB: '#0D2136',
+    backdropAngle: 160,
+    paper: '#0C1928',
+    ink: '#E6F4FF',
+    accent: '#38BDF8',
   },
 };
 
@@ -119,23 +223,26 @@ export const ACCENT_SWATCHES: { name: string; color: string }[] = [
   { name: 'Mint', color: '#34D399' },
   { name: 'Amber', color: '#D97706' },
   { name: 'Plum', color: '#9333EA' },
-  { name: 'Cobalt', color: '#2563EB' },
+  { name: 'Orchid', color: '#A855F7' },
+  { name: 'Rose', color: '#E11D48' },
+  { name: 'Sky', color: '#0284C7' },
   { name: 'Pine', color: '#0F766E' },
+  { name: 'Monochrome', color: '#18181B' },
 ];
 
 export const MISS_REASON_PRESETS: MissReasonPreset[] = [
   'Low energy',
   'Ran out of time',
-  'Shifted priorities',
-  'Overestimated',
+  'Not for me',
+  'Thought a lil more good luck',
 ];
 
 export const STAMP_PRESETS: PresetStamp[] = [
   'VERIFIED',
-  'COMPLETE',
-  'PARTIAL',
-  'UNFINISHED',
-  'OFF-PLAN',
+  'COMPLETED',
+  'HALF DONE ATLEAST',
+  'MISSED',
+  'STRAIGHT UP BS TODAY',
 ];
 
 export function themeFromPreset(
@@ -205,6 +312,22 @@ export function computeBackdropCss(theme: ThemeConfig): string {
   return theme.backdropSolid;
 }
 
+export function getStampContrastColor(
+  paperHex: string,
+  accentHex: string
+): string {
+  const lightPaper = isLightColor(paperHex);
+  const lightAccent = isLightColor(accentHex);
+
+  if (lightPaper && lightAccent) {
+    return shiftColor(accentHex, -70);
+  }
+  if (!lightPaper && !lightAccent) {
+    return shiftColor(accentHex, 85);
+  }
+  return accentHex;
+}
+
 export function applyThemeCssVars(theme: ThemeConfig): void {
   const fontObj = FONT_STYLES.find((f) => f.id === theme.font) ?? FONT_STYLES[0];
   const root = document.documentElement;
@@ -236,6 +359,7 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   const paperBorder = lightPaper
     ? `rgba(${ir}, ${ig}, ${ib}, 0.18)`
     : `rgba(${ir}, ${ig}, ${ib}, 0.22)`;
+  const stampColor = getStampContrastColor(theme.paper, theme.accent);
 
   root.style.setProperty('--stub-backdrop', computeBackdropCss(theme));
   root.style.setProperty('--stub-backdrop-base', baseBgHex);
@@ -251,6 +375,7 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   root.style.setProperty('--stub-ink-muted', inkMuted);
   root.style.setProperty('--stub-paper-border', paperBorder);
   root.style.setProperty('--stub-accent', theme.accent);
+  root.style.setProperty('--stub-stamp-ink', stampColor);
   root.style.setProperty('--stub-font-family', fontObj.stack);
 
   root.style.setProperty(
