@@ -345,28 +345,28 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell flex flex-col">
+    <div className="app-shell flex min-w-0 flex-col overflow-x-clip">
       <SplashOverlay visible={showSplash} />
 
       {/* Compact Top Bar */}
       <header
-        className="sticky top-0 z-30 border-b px-4 py-2.5 sm:px-6"
+        className="sticky top-0 z-30 border-b px-3 py-2.5 sm:px-6"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
         }}
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <span className="text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
+          <span className="shrink-0 text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
             Stub
           </span>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <PWAInstallButton />
 
             {soundNotice && (
               <span
-                className="hidden sm:inline-flex items-center rounded-md border px-2 py-1 text-[11px] font-semibold"
+                className="hidden items-center rounded-md border px-2 py-1 text-[11px] font-semibold sm:inline-flex"
                 style={{
                   borderColor: 'var(--stub-ui-border)',
                   backgroundColor: 'var(--stub-ui-surface-alt)',
@@ -390,7 +390,7 @@ export default function App() {
                   ? 'Sound muted — click to unmute'
                   : 'Sound on — click to mute'
               }
-              className="flex h-10 w-10 items-center justify-center rounded-lg border transition-transform active:scale-95"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 sm:h-10 sm:w-10"
               style={{
                 borderColor: draft.soundMuted
                   ? 'var(--stub-accent)'
@@ -413,7 +413,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-transform active:scale-95"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-transform active:scale-95 sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 borderColor: 'var(--stub-ui-border)',
                 color: 'var(--stub-ui-text)',
@@ -432,7 +432,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCustomizeOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-transform active:scale-95"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-transform active:scale-95 sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
@@ -446,11 +446,11 @@ export default function App() {
       </header>
 
       {/* Main Workspace */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-5 sm:px-6 sm:py-8">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left Column: Daily Ledger */}
           <div
-            className={`lg:col-span-6 ${
+            className={`min-w-0 lg:col-span-6 ${
               draft.printed ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -476,7 +476,7 @@ export default function App() {
 
           {/* Right Column: Live Preview (Desktop) / Printed Receipt (Mobile & Desktop) */}
           <div
-            className={`lg:col-span-6 ${
+            className={`min-w-0 lg:col-span-6 ${
               draft.printed ? 'block' : 'hidden lg:block'
             }`}
           >
