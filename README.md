@@ -14,8 +14,11 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 ## App Look
 
 <p align="center">
+* HOME
   <img src="./stub-home.png" alt="Stub home claim screen" width="210" />
+* DRAWER (Here all your Stubs gets saved)
   <img src="./stub-drawer.png" alt="Stub drawer saved stubs" width="210" />
+*CUSTOMIZE OPTIONS
   <img src="./stub-customize.png" alt="Stub customize studio themes" width="210" />
 </p>
 
@@ -35,9 +38,9 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 * Completely Private. Everything saves locally in your device
 
 <details>
-<summary><strong>Android APK & Under the Hood</strong></summary>
+<summary><strong>Dev Stuff</strong></summary>
 
-* **Android App (TWA):** Wrapped as a Trusted Web Activity so it runs full-screen without a browser URL bar. Grab the latest `.apk` from [GitHub Releases](https://github.com/thesamarian/Stub/releases/latest).
-* **Built With:** Vite, TypeScript, and a PWA setup hosted via GitHub Pages.
+* **Android App (TWA):** Also available as apk. Grab the latest `.apk` from [GitHub Releases](https://github.com/thesamarian/Stub/releases/latest).
+* **Built With:** Vite, TypeScript, and a PWA setup hosted via GitHub Pages :)
 
 </details>
