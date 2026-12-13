@@ -283,12 +283,12 @@ export default function App() {
       tornStub: finalized,
     }));
   };
-
-  const handleStartNewStub = () => {
-    playTapClick(draft.soundMuted);
-    triggerHaptic(15);
-    setDraft((prev) => createEmptyDraft(prev.soundMuted));
-  };
+const handleStartNewStub = () => {
+  tearLockRef.current = false;
+  playTapClick(draft.soundMuted);
+  triggerHaptic(15);
+  setDraft((prev) => createEmptyDraft(prev.soundMuted));
+};
 
   const handleExportPng = (stubToExport: SavedStub) => {
     playTapClick(draft.soundMuted);
