@@ -1,5 +1,5 @@
 import { Archive, ArrowLeft, Palette, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CustomizeDrawer } from './components/CustomizeDrawer';
 import { DailyTracker } from './components/DailyTracker';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -57,12 +57,13 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeConfig>(() => loadTheme());
   const [stubs, setStubs] = useState<SavedStub[]>(() => loadStubDrawer());
 
-  // 0.5s minimal STUB splash fade-in on returning opens
+
   const [showSplash, setShowSplash] = useState<boolean>(() => profile.onboarded);
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const tearLockRef = useRef(false);
 
   useEffect(() => {
     if (!showSplash) return;
@@ -118,7 +119,7 @@ export default function App() {
     draft.claims.length,
   ]);
 
-  // Fix post-tear serial flow: keep tornStub frozen on #0001 until "New Stub" starts #0002
+ 
   const currentStub: SavedStub = useMemo(() => {
     if (draft.torn && draft.tornStub) {
       return draft.tornStub;
@@ -425,8 +426,8 @@ export default function App() {
             />
           </div>
 
-          {/* Right Column: Live Preview (Desktop) / Printed Receipt (Mobile & Desktop) */}
-          <div
+          
+          <div></div>
             className={`lg:col-span-6 ${
               draft.printed ? 'block' : 'hidden lg:block'
             }`}
@@ -472,7 +473,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Drawers & Offline Indicator */}
+     
       <CustomizeDrawer
         open={customizeOpen}
         theme={theme}
