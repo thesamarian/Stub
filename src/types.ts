@@ -19,9 +19,25 @@ export interface SideQuest {
   createdAt: number;
 }
 
-export type VibePresetId = 'classic' | 'midnight' | 'dreamy' | 'sunset' | 'mint';
+export type VibePresetId =
+  | 'classic'
+  | 'midnight'
+  | 'dreamy'
+  | 'sunset'
+  | 'mint'
+  | 'lily'
+  | 'darkPurple'
+  | 'monochrome'
+  | 'beige'
+  | 'rose'
+  | 'darkRose'
+  | 'sky'
+  | 'darkSky';
+
 export type EdgeStyle = 'serrated' | 'perforated' | 'clean';
 export type FontStyle = 'mono' | 'sans' | 'serif';
+export type StampInkMode = 'accent' | 'auto' | 'red' | 'black';
+export type PaperWear = 'fresh' | 'faded' | 'aged';
 
 export type PresetStamp =
   | 'VERIFIED'
@@ -47,6 +63,9 @@ export interface ThemeConfig {
   edge: EdgeStyle;
   font: FontStyle;
   grain: boolean;
+  stampInk?: StampInkMode;
+  paperWear?: PaperWear;
+  tiltEnabled?: boolean;
 }
 
 export interface SavedStub {
