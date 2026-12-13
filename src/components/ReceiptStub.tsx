@@ -10,6 +10,8 @@ import { STAMP_PRESETS } from '../constants/themes';
 import type { SavedStub, ThemeConfig } from '../types';
 import {
   playPaperRip,
+  playStampThud,
+  playTapClick,
   playTearDragTick,
   triggerHaptic,
 } from '../utils/audio';
@@ -49,7 +51,9 @@ export function ReceiptStub({
   const [dragging, setDragging] = useState(false);
   const [stampAnimKey, setStampAnimKey] = useState(0);
   const [customStampInput, setCustomStampInput] = useState('');
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const startXRef = useRef<number>(0);
   const directionRef = useRef<1 | -1>(1);
@@ -63,12 +67,36 @@ export function ReceiptStub({
     }
   }, [isPrinted, isTorn]);
 
+  const tiltEnabled = theme.tiltEnabled ?? true;
+
+  const handleCardPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!tiltEnabled || dragging || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const ry = (px - 0.5) * 9;
+    const rx = (0.5 - py) * 9;
+    setTilt({
+      rx,
+      ry,
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+      active: true,
+    });
+  };
+
+  const handleCardPointerLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
+
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!isPrinted || isTorn || isPreview) return;
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
+    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
     startXRef.current = e.clientX;
     lastFeedbackStepRef.current = 0;
     const relX = e.clientX - rect.left;
@@ -83,7 +111,6 @@ export function ReceiptStub({
     const progress = Math.max(0, Math.min(1, delta / usableWidth));
     setTearProgress(progress);
 
-    // Drag-responsive tear audio + subtle haptic pulse every ~12% travel
     const step = Math.floor(progress * 8);
     if (step > lastFeedbackStepRef.current && progress < 0.82) {
       lastFeedbackStepRef.current = step;
@@ -114,8 +141,16 @@ export function ReceiptStub({
     const cleaned = customStampInput.trim().toUpperCase().slice(0, 16);
     if (!cleaned || !onSelectStamp) return;
     setStampAnimKey((k) => k + 1);
+    playStampThud(soundMuted);
+    triggerHaptic(18);
     onSelectStamp(cleaned);
     setCustomStampInput('');
+  };
+
+  const handleStampBadgeTap = () => {
+    setStampAnimKey((k) => k + 1);
+    playStampThud(soundMuted);
+    triggerHaptic(14);
   };
 
   const renderTopEdge = () => {
@@ -140,6 +175,32 @@ export function ReceiptStub({
     );
   };
 
+  const stampInkColor = (() => {
+    switch (theme.stampInk) {
+      case 'auto':
+        return 'var(--stub-stamp-ink)';
+      case 'red':
+        return '#DC2626';
+      case 'black':
+        return '#111113';
+      case 'accent':
+      default:
+        return 'var(--stub-accent)';
+    }
+  })();
+
+  const wearStyle = (() => {
+    switch (theme.paperWear) {
+      case 'faded':
+        return { opacity: 0.94, filter: 'contrast(0.95) saturate(0.88)' };
+      case 'aged':
+        return { opacity: 0.96, filter: 'sepia(0.18) contrast(0.97)' };
+      case 'fresh':
+      default:
+        return undefined;
+    }
+  })();
+
   const detachedOffset = isTorn ? 18 : tearProgress * 14;
   const detachedRotate = isTorn
     ? -1.3
@@ -148,12 +209,35 @@ export function ReceiptStub({
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
 
   return (
-    <div className="w-full">
+    <div className="w-full" style={{ perspective: '1000px' }}>
       <div
+        ref={cardRef}
+        onPointerMove={handleCardPointerMove}
+        onPointerLeave={handleCardPointerLeave}
         className={`relative mx-auto w-full max-w-[400px] select-none ${
           isPrinted && !isPreview ? 'animate-stub-print' : ''
         }`}
+        style={{
+          transform: tiltEnabled
+            ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
+            : undefined,
+          transition: tilt.active
+            ? 'transform 90ms ease-out'
+            : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transformStyle: 'preserve-3d',
+          ...wearStyle,
+        }}
       >
+        {/* Subtle Pointer Sheen */}
+        {tiltEnabled && tilt.active && (
+          <div
+            className="pointer-events-none absolute inset-0 z-20 rounded-lg transition-opacity duration-150"
+            style={{
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.16), transparent 62%)`,
+            }}
+          />
+        )}
+
         {renderTopEdge()}
 
         {/* Upper Receipt Body */}
@@ -292,6 +376,7 @@ export function ReceiptStub({
                       type="button"
                       onClick={() => {
                         setStampAnimKey((k) => k + 1);
+                        playTapClick(soundMuted, active);
                         onSelectStamp(option);
                       }}
                       className="min-h-[36px] rounded border px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap transition-transform active:scale-95"
@@ -438,17 +523,21 @@ export function ReceiptStub({
                 </p>
               </div>
 
-              {/* Stamp */}
-              <div
+              {/* Interactive Stamp */}
+              <button
+                type="button"
                 key={stampAnimKey}
-                className="animate-stamp-thud shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase"
+                onClick={handleStampBadgeTap}
+                title="Tap to thud stamp"
+                className="animate-stamp-thud shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase transition-transform active:scale-95"
                 style={{
-                  borderColor: 'var(--stub-accent)',
-                  color: 'var(--stub-accent)',
+                  borderColor: stampInkColor,
+                  color: stampInkColor,
+                  backgroundColor: 'transparent',
                 }}
               >
                 {stub.stamp}
-              </div>
+              </button>
             </div>
 
             {/* Editable Personal Note / Reflection */}
