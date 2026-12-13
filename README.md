@@ -4,7 +4,6 @@
 
 # Stub
 
-**CHANGE YOUR THEMES THEMES**
 
 [Live Web App](https://thesamarian.github.io/Stub/) · [Download APK (v1.0.0)](https://github.com/thesamarian/Stub/releases/latest)
 
