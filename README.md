@@ -14,8 +14,9 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 ## App Look
 
 <p align="center">
-  <img src="./stub-home.png" alt="Stub home claim screen" width="240" />
-  <img src="./stub-receipt.png" alt="Stub receipt" width="240" />
+  <img src="./stub-home.png" alt="Stub home claim screen" width="210" />
+  <img src="./stub-drawer.png" alt="Stub drawer saved stubs" width="210" />
+  <img src="./stub-customize.png" alt="Stub customize studio themes" width="210" />
 </p>
 
 ## Themes
