@@ -52,12 +52,16 @@ export function ReceiptStub({
   const [stampAnimKey, setStampAnimKey] = useState(0);
   const [customStampInput, setCustomStampInput] = useState('');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const [scrollSheenY, setScrollSheenY] = useState<number | null>(null);
+  const [pulseSheen, setPulseSheen] = useState(false);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const startXRef = useRef<number>(0);
   const directionRef = useRef<1 | -1>(1);
   const lastFeedbackStepRef = useRef<number>(0);
+  const scrollTimerRef = useRef<number | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isPrinted && !isTorn) {
@@ -69,14 +73,48 @@ export function ReceiptStub({
 
   const tiltEnabled = theme.tiltEnabled ?? true;
 
-  const handleCardPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!tiltEnabled || dragging || !cardRef.current) return;
+  // Scroll-linked sheen so even basic scrolling on any phone shifts light across the stub
+  useEffect(() => {
+    if (!tiltEnabled) {
+      setScrollSheenY(null);
+      return;
+    }
+
+    const handleScroll = () => {
+      if (!cardRef.current) return;
+      const rect = cardRef.current.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const centerRatio = (rect.top + rect.height / 2) / vh;
+      const clamped = Math.max(0, Math.min(1, centerRatio));
+      setScrollSheenY(Math.round(clamped * 100));
+
+      if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = window.setTimeout(() => {
+        setScrollSheenY(null);
+      }, 260);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+    };
+  }, [tiltEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+    };
+  }, []);
+
+  const updateCardTiltFromPoint = (clientX: number, clientY: number) => {
+    if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const ry = (px - 0.5) * 9;
-    const rx = (0.5 - py) * 9;
+    const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    const ry = (px - 0.5) * 10;
+    const rx = (0.5 - py) * 10;
     setTilt({
       rx,
       ry,
@@ -86,7 +124,36 @@ export function ReceiptStub({
     });
   };
 
-  const handleCardPointerLeave = () => {
+  const triggerTapSheenPulse = (clientX?: number, clientY?: number) => {
+    if (!tiltEnabled) return;
+    if (typeof clientX === 'number' && typeof clientY === 'number') {
+      updateCardTiltFromPoint(clientX, clientY);
+    }
+    setPulseSheen(true);
+    if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+    pulseTimerRef.current = window.setTimeout(() => {
+      setPulseSheen(false);
+      setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+    }, 340);
+  };
+
+  const handleCardPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!tiltEnabled || dragging) return;
+    // Ignore direct clicks on form controls/buttons so inputs stay snappy
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'BUTTON') return;
+    updateCardTiltFromPoint(e.clientX, e.clientY);
+  };
+
+  const handleCardPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!tiltEnabled || dragging) return;
+    // Works for both desktop hover and mobile finger drag across the receipt
+    if (e.pointerType === 'mouse' || e.buttons > 0 || tilt.active) {
+      updateCardTiltFromPoint(e.clientX, e.clientY);
+    }
+  };
+
+  const handleCardPointerUpOrLeave = () => {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   };
 
@@ -94,9 +161,10 @@ export function ReceiptStub({
     if (!isPrinted || isTorn || isPreview) return;
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect) return;
+    e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
-    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
     startXRef.current = e.clientX;
     lastFeedbackStepRef.current = 0;
     const relX = e.clientX - rect.left;
@@ -143,14 +211,16 @@ export function ReceiptStub({
     setStampAnimKey((k) => k + 1);
     playStampThud(soundMuted);
     triggerHaptic(18);
+    triggerTapSheenPulse();
     onSelectStamp(cleaned);
     setCustomStampInput('');
   };
 
-  const handleStampBadgeTap = () => {
+  const handleStampBadgeTap = (e: PointerEvent<HTMLButtonElement>) => {
     setStampAnimKey((k) => k + 1);
     playStampThud(soundMuted);
     triggerHaptic(14);
+    triggerTapSheenPulse(e.clientX, e.clientY);
   };
 
   const renderTopEdge = () => {
@@ -208,32 +278,42 @@ export function ReceiptStub({
 
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
 
+  const showSheen =
+    tiltEnabled && (tilt.active || pulseSheen || scrollSheenY !== null);
+  const sheenX = tilt.active || pulseSheen ? tilt.gx : 50;
+  const sheenY =
+    tilt.active || pulseSheen ? tilt.gy : (scrollSheenY ?? 50);
+
   return (
     <div className="w-full" style={{ perspective: '1000px' }}>
       <div
         ref={cardRef}
+        onPointerDown={handleCardPointerDown}
         onPointerMove={handleCardPointerMove}
-        onPointerLeave={handleCardPointerLeave}
+        onPointerUp={handleCardPointerUpOrLeave}
+        onPointerCancel={handleCardPointerUpOrLeave}
+        onPointerLeave={handleCardPointerUpOrLeave}
         className={`relative mx-auto w-full max-w-[400px] select-none ${
           isPrinted && !isPreview ? 'animate-stub-print' : ''
         }`}
         style={{
+          touchAction: 'pan-y',
           transform: tiltEnabled
             ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
             : undefined,
           transition: tilt.active
-            ? 'transform 90ms ease-out'
+            ? 'transform 80ms ease-out'
             : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
           transformStyle: 'preserve-3d',
           ...wearStyle,
         }}
       >
-        {/* Subtle Pointer Sheen */}
-        {tiltEnabled && tilt.active && (
+        {/* Universal Touch, Hover & Scroll Light Sheen */}
+        {showSheen && (
           <div
-            className="pointer-events-none absolute inset-0 z-20 rounded-lg transition-opacity duration-150"
+            className="pointer-events-none absolute inset-0 z-20 rounded-lg transition-opacity duration-200"
             style={{
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.16), transparent 62%)`,
+              background: `radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,255,255,0.20), transparent 64%)`,
             }}
           />
         )}
@@ -374,9 +454,10 @@ export function ReceiptStub({
                     <button
                       key={option}
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
                         setStampAnimKey((k) => k + 1);
                         playTapClick(soundMuted, active);
+                        triggerTapSheenPulse(e.clientX, e.clientY);
                         onSelectStamp(option);
                       }}
                       className="min-h-[36px] rounded border px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap transition-transform active:scale-95"
@@ -527,7 +608,7 @@ export function ReceiptStub({
               <button
                 type="button"
                 key={stampAnimKey}
-                onClick={handleStampBadgeTap}
+                onPointerDown={handleStampBadgeTap}
                 title="Tap to thud stamp"
                 className="animate-stamp-thud shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase transition-transform active:scale-95"
                 style={{
