@@ -1,4 +1,4 @@
-import { Check, RotateCcw, X } from 'lucide-react';
+import { Check, Dices, RotateCcw, X } from 'lucide-react';
 import {
   ACCENT_SWATCHES,
   DEFAULT_THEME,
@@ -7,7 +7,12 @@ import {
   themeFromPreset,
   VIBE_PRESETS,
 } from '../constants/themes';
-import type { ThemeConfig, VibePresetId } from '../types';
+import type {
+  PaperWear,
+  StampInkMode,
+  ThemeConfig,
+  VibePresetId,
+} from '../types';
 
 interface CustomizeDrawerProps {
   open: boolean;
@@ -17,6 +22,19 @@ interface CustomizeDrawerProps {
   onChangeMoniker: (moniker: string) => void;
   onClose: () => void;
 }
+
+const STAMP_INK_OPTIONS: { id: StampInkMode; label: string; swatch: string }[] = [
+  { id: 'accent', label: 'Accent', swatch: 'var(--stub-accent)' },
+  { id: 'auto', label: 'Smart Contrast', swatch: 'var(--stub-stamp-ink)' },
+  { id: 'red', label: 'Thermal Red', swatch: '#DC2626' },
+  { id: 'black', label: 'Pure Ink', swatch: '#111113' },
+];
+
+const PAPER_WEAR_OPTIONS: { id: PaperWear; label: string }[] = [
+  { id: 'fresh', label: 'Crisp Fresh' },
+  { id: 'faded', label: 'Faded Thermal' },
+  { id: 'aged', label: 'Vintage Aged' },
+];
 
 export function CustomizeDrawer({
   open,
@@ -29,15 +47,42 @@ export function CustomizeDrawer({
   if (!open) return null;
 
   const vibeList = Object.values(VIBE_PRESETS);
+  const currentStampInk: StampInkMode = theme.stampInk ?? 'accent';
+  const currentPaperWear: PaperWear = theme.paperWear ?? 'fresh';
+  const tiltEnabled = theme.tiltEnabled ?? true;
 
   const handleSelectVibe = (vibeId: VibePresetId) => {
-    onChangeTheme(
-      themeFromPreset(vibeId, {
+    onChangeTheme({
+      ...themeFromPreset(vibeId, {
         edge: theme.edge,
         font: theme.font,
         grain: theme.grain,
-      })
-    );
+      }),
+      stampInk: currentStampInk,
+      paperWear: currentPaperWear,
+      tiltEnabled,
+    });
+  };
+
+  const handleSurpriseMe = () => {
+    const randomVibe = vibeList[Math.floor(Math.random() * vibeList.length)];
+    const randomEdge =
+      EDGE_STYLES[Math.floor(Math.random() * EDGE_STYLES.length)];
+    const randomFont =
+      FONT_STYLES[Math.floor(Math.random() * FONT_STYLES.length)];
+    const randomWear =
+      PAPER_WEAR_OPTIONS[Math.floor(Math.random() * PAPER_WEAR_OPTIONS.length)];
+
+    onChangeTheme({
+      ...themeFromPreset(randomVibe.id, {
+        edge: randomEdge.id,
+        font: randomFont.id,
+        grain: Math.random() > 0.2,
+      }),
+      stampInk: currentStampInk,
+      paperWear: randomWear.id,
+      tiltEnabled,
+    });
   };
 
   const updateManual = (patch: Partial<ThemeConfig>) => {
@@ -68,7 +113,7 @@ export function CustomizeDrawer({
       >
         {/* Header */}
         <div
-          className="sticky top-0 z-10 flex items-center justify-between border-b px-5 py-4"
+          className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b px-5 py-4"
           style={{
             backgroundColor: 'var(--stub-ui-surface)',
             borderColor: 'var(--stub-ui-border)',
@@ -79,21 +124,38 @@ export function CustomizeDrawer({
               Customize Studio
             </h2>
             <p className="text-xs" style={{ color: 'var(--stub-ui-muted)' }}>
-              Presets &amp; manual controls · Saved locally
+              Presets, tactile feel &amp; controls · Saved locally
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close customize studio"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border transition-transform active:scale-95"
-            style={{
-              borderColor: 'var(--stub-ui-border)',
-              color: 'var(--stub-ui-text)',
-            }}
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSurpriseMe}
+              aria-label="Randomize theme"
+              title="Surprise me"
+              className="flex h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-transform active:scale-95"
+              style={{
+                backgroundColor: 'var(--stub-ui-surface-alt)',
+                borderColor: 'var(--stub-ui-border)',
+                color: 'var(--stub-ui-text)',
+              }}
+            >
+              <Dices className="h-4 w-4" style={{ color: 'var(--stub-accent)' }} />
+              <span>Shuffle</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close customize studio"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border transition-transform active:scale-95"
+              style={{
+                borderColor: 'var(--stub-ui-border)',
+                color: 'var(--stub-ui-text)',
+              }}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}
@@ -193,6 +255,126 @@ export function CustomizeDrawer({
                 );
               })}
             </div>
+          </div>
+
+          {/* Fun & Tactile Controls */}
+          <div
+            className="space-y-3 border-t pt-5"
+            style={{ borderColor: 'var(--stub-ui-border)' }}
+          >
+            <h3
+              className="text-xs font-semibold tracking-wider uppercase"
+              style={{ color: 'var(--stub-ui-muted)' }}
+            >
+              Stamp Ink &amp; Paper Feel
+            </h3>
+
+            <div>
+              <p
+                className="mb-2 text-xs font-medium"
+                style={{ color: 'var(--stub-ui-muted)' }}
+              >
+                Stamp Ink Style
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {STAMP_INK_OPTIONS.map((opt) => {
+                  const active = currentStampInk === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        onChangeTheme({ ...theme, stampInk: opt.id })
+                      }
+                      className="flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-transform active:scale-95"
+                      style={{
+                        backgroundColor: active
+                          ? 'var(--stub-ui-surface-alt)'
+                          : 'transparent',
+                        borderColor: active
+                          ? 'var(--stub-accent)'
+                          : 'var(--stub-ui-border)',
+                        color: 'var(--stub-ui-text)',
+                      }}
+                    >
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full border border-white/30"
+                        style={{ backgroundColor: opt.swatch }}
+                      />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p
+                className="mb-2 text-xs font-medium"
+                style={{ color: 'var(--stub-ui-muted)' }}
+              >
+                Thermal Print Wear
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {PAPER_WEAR_OPTIONS.map((wear) => {
+                  const active = currentPaperWear === wear.id;
+                  return (
+                    <button
+                      key={wear.id}
+                      type="button"
+                      onClick={() =>
+                        onChangeTheme({ ...theme, paperWear: wear.id })
+                      }
+                      className="min-h-[42px] rounded-xl border px-2 py-2 text-xs font-semibold transition-transform active:scale-95"
+                      style={{
+                        backgroundColor: active
+                          ? 'var(--stub-accent)'
+                          : 'var(--stub-ui-surface-alt)',
+                        borderColor: active
+                          ? 'var(--stub-accent)'
+                          : 'var(--stub-ui-border)',
+                        color: active ? '#FFFFFF' : 'var(--stub-ui-text)',
+                      }}
+                    >
+                      {wear.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={tiltEnabled}
+              onClick={() =>
+                onChangeTheme({ ...theme, tiltEnabled: !tiltEnabled })
+              }
+              className="flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors"
+              style={{
+                backgroundColor: 'var(--stub-ui-surface-alt)',
+                borderColor: 'var(--stub-ui-border)',
+              }}
+            >
+              <span>3D pointer tilt &amp; sheen</span>
+              <span
+                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors"
+                style={{
+                  backgroundColor: tiltEnabled
+                    ? 'var(--stub-accent)'
+                    : 'var(--stub-ui-border)',
+                }}
+              >
+                <span
+                  className="h-5 w-5 rounded-full bg-white transition-transform duration-150"
+                  style={{
+                    transform: tiltEnabled
+                      ? 'translate3d(20px, 0, 0)'
+                      : 'translate3d(0, 0, 0)',
+                  }}
+                />
+              </span>
+            </button>
           </div>
 
           {/* Custom / Manual: Background */}
