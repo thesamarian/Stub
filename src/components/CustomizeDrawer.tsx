@@ -349,7 +349,7 @@ export function CustomizeDrawer({
             )}
           </div>
 
-          {/* Custom / Manual: Stub Surface & Liquid Glass */}
+          {/* Custom / Manual: Stub Surface */}
           <div
             className="space-y-3 border-t pt-5"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -358,7 +358,7 @@ export function CustomizeDrawer({
               className="text-xs font-semibold tracking-wider uppercase"
               style={{ color: 'var(--stub-ui-muted)' }}
             >
-              Stub Surface &amp; Liquid Glass
+              Stub Surface
             </h3>
 
             <div className="grid grid-cols-3 gap-2">
@@ -435,94 +435,6 @@ export function CustomizeDrawer({
                 );
               })}
             </div>
-
-            {/* Liquid Glass Toggle */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={theme.glassEnabled}
-              onClick={() =>
-                updateManual({ glassEnabled: !theme.glassEnabled })
-              }
-              className="flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors"
-              style={{
-                backgroundColor: 'var(--stub-ui-surface-alt)',
-                borderColor: 'var(--stub-ui-border)',
-              }}
-            >
-              <span>Liquid Glass / Frosted Stub</span>
-              <span
-                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors"
-                style={{
-                  backgroundColor: theme.glassEnabled
-                    ? 'var(--stub-accent)'
-                    : 'var(--stub-ui-border)',
-                }}
-              >
-                <span
-                  className="h-5 w-5 rounded-full bg-white transition-transform duration-150"
-                  style={{
-                    transform: theme.glassEnabled
-                      ? 'translate3d(20px, 0, 0)'
-                      : 'translate3d(0, 0, 0)',
-                  }}
-                />
-              </span>
-            </button>
-
-            {theme.glassEnabled && (
-              <div
-                className="space-y-3 rounded-xl border p-3.5"
-                style={{
-                  backgroundColor: 'var(--stub-ui-surface-alt)',
-                  borderColor: 'var(--stub-ui-border)',
-                }}
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">Blur</span>
-                    <span className="font-mono tabular-nums">
-                      {theme.glassBlur}px
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={16}
-                    step={1}
-                    value={theme.glassBlur}
-                    onChange={(e) =>
-                      updateManual({ glassBlur: Number(e.target.value) })
-                    }
-                    aria-label="Glass blur amount"
-                    className="mt-1.5 w-full accent-[var(--stub-accent)]"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">Surface Opacity</span>
-                    <span className="font-mono tabular-nums">
-                      {Math.round(theme.glassOpacity * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={35}
-                    max={95}
-                    step={1}
-                    value={Math.round(theme.glassOpacity * 100)}
-                    onChange={(e) =>
-                      updateManual({
-                        glassOpacity: Number(e.target.value) / 100,
-                      })
-                    }
-                    aria-label="Glass surface opacity"
-                    className="mt-1.5 w-full accent-[var(--stub-accent)]"
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Typography & Edges */}
