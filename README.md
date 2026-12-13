@@ -14,11 +14,11 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 ## App Look
 
 <p align="center">
-* HOME
+
   <img src="./stub-home.png" alt="Stub home claim screen" width="210" />
-* DRAWER (Here all your Stubs gets saved)
+
   <img src="./stub-drawer.png" alt="Stub drawer saved stubs" width="210" />
-*CUSTOMIZE OPTIONS
+
   <img src="./stub-customize.png" alt="Stub customize studio themes" width="210" />
 </p>
 
