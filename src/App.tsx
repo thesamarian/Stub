@@ -57,7 +57,6 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeConfig>(() => loadTheme());
   const [stubs, setStubs] = useState<SavedStub[]>(() => loadStubDrawer());
 
-
   const [showSplash, setShowSplash] = useState<boolean>(() => profile.onboarded);
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -119,7 +118,14 @@ export default function App() {
     draft.claims.length,
   ]);
 
- 
+  const nextSerial = useMemo(() => {
+    const maxExisting = stubs.reduce((max, s) => {
+      const num = Number.parseInt(s.serial.replace(/\D/g, ''), 10);
+      return Number.isFinite(num) && num > max ? num : max;
+    }, 0);
+    return nextSerialNumber(maxExisting);
+  }, [stubs]);
+
   const currentStub: SavedStub = useMemo(() => {
     if (draft.torn && draft.tornStub) {
       return draft.tornStub;
@@ -128,17 +134,19 @@ export default function App() {
       id: `today-${draft.dateISO}`,
       dateISO: draft.dateISO,
       displayDate,
-      serial: nextSerialNumber(stubs.length),
+      serial: nextSerial,
       moniker: profile.moniker || 'LOCAL USER',
       claims: draft.claims,
       sideQuests: draft.sideQuests,
       honestyRate,
       stamp: activeStamp,
-      note: activeNote.trim() || defaultPersonalNote(
-        honestyRate,
-        draft.sideQuests.length,
-        draft.claims.length
-      ),
+      note:
+        activeNote.trim() ||
+        defaultPersonalNote(
+          honestyRate,
+          draft.sideQuests.length,
+          draft.claims.length
+        ),
       themeSnapshot: theme,
       tornAt: Date.now(),
     };
@@ -147,7 +155,7 @@ export default function App() {
     draft.tornStub,
     draft.dateISO,
     displayDate,
-    stubs.length,
+    nextSerial,
     profile.moniker,
     draft.claims,
     draft.sideQuests,
@@ -271,6 +279,9 @@ export default function App() {
   };
 
   const handleTearComplete = () => {
+    if (draft.torn || tearLockRef.current) return;
+    tearLockRef.current = true;
+
     const finalized: SavedStub = {
       ...currentStub,
       id: makeId(),
@@ -283,12 +294,13 @@ export default function App() {
       tornStub: finalized,
     }));
   };
-const handleStartNewStub = () => {
-  tearLockRef.current = false;
-  playTapClick(draft.soundMuted);
-  triggerHaptic(15);
-  setDraft((prev) => createEmptyDraft(prev.soundMuted));
-};
+
+  const handleStartNewStub = () => {
+    tearLockRef.current = false;
+    playTapClick(draft.soundMuted);
+    triggerHaptic(15);
+    setDraft((prev) => createEmptyDraft(prev.soundMuted));
+  };
 
   const handleExportPng = (stubToExport: SavedStub) => {
     playTapClick(draft.soundMuted);
@@ -426,8 +438,8 @@ const handleStartNewStub = () => {
             />
           </div>
 
-          
-          <div></div>
+          {/* Right Column: Live Preview (Desktop) / Printed Receipt (Mobile & Desktop) */}
+          <div
             className={`lg:col-span-6 ${
               draft.printed ? 'block' : 'hidden lg:block'
             }`}
@@ -473,7 +485,6 @@ const handleStartNewStub = () => {
         </div>
       </main>
 
-     
       <CustomizeDrawer
         open={customizeOpen}
         theme={theme}
