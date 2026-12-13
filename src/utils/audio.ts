@@ -1,5 +1,3 @@
-// Pure Web Audio API tactile sound synthesizer & safe haptics
-
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -30,12 +28,12 @@ export function triggerHaptic(pattern: number | number[]): void {
     try {
       navigator.vibrate(pattern);
     } catch {
-      // Ignore on unsupported devices
+   
     }
   }
 }
 
-// Soft mechanical switch click on check / stamp / UI interaction
+
 export function playTapClick(muted: boolean): void {
   if (muted) return;
   const ctx = getAudioContext();
@@ -57,7 +55,7 @@ export function playTapClick(muted: boolean): void {
   osc.stop(now + 0.026);
 }
 
-// Soft mechanical stamp thud
+
 export function playStampThud(muted: boolean): void {
   if (muted) return;
   const ctx = getAudioContext();
@@ -79,7 +77,7 @@ export function playStampThud(muted: boolean): void {
   osc.stop(now + 0.11);
 }
 
-// Subtle rapid thermal printer ticks on print
+
 export function playPrinterSequence(muted: boolean): void {
   if (muted) return;
   const ctx = getAudioContext();
@@ -106,7 +104,7 @@ export function playPrinterSequence(muted: boolean): void {
   }
 }
 
-// Drag-responsive micro paper-fiber grain tick during tear gesture
+
 export function playTearDragTick(muted: boolean, progress: number): void {
   if (muted) return;
   const ctx = getAudioContext();
