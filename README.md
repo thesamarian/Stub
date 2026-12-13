@@ -10,7 +10,7 @@
 
 </div>
 
-It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happen, with custom stamps, themes, and a swipe-to-tear stub showing the summary.
+It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happen, with custom stamps, themes, and a swipe-to-tear stub showing the summary[span_2](start_span)[span_2](end_span).
 
 ## App Look
 
@@ -19,11 +19,15 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
   <img src="./stub-receipt.png" alt="Stub daily receipt with stamp" width="240" />
 </p>
 
+## Themes
+
+* Switch up the receipt and screen look to match your mood—from dark claim mode to bright paper-style stubs and custom stamps.
+
 ## Features
 
-* Track your claims ( **DONE** / **MISSED** with optional reasons). You can even type in what happend instead
-* Custom stamps and theme customization saved locally in the browser
-* Completely Private. Everything saves locally in your device
+* Track your claims ( **DONE** / **MISSED** with optional reasons). You can even type in what happend instead[span_3](start_span)[span_3](end_span)
+* Custom stamps and theme customization saved locally in the browser[span_4](start_span)[span_4](end_span)
+* Completely Private. Everything saves locally in your device[span_5](start_span)[span_5](end_span)
 
 <details>
 <summary><strong>Android APK & Under the Hood</strong></summary>
