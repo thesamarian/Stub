@@ -45,7 +45,7 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
           className="mt-2 text-xs leading-relaxed"
           style={{ color: 'var(--stub-ui-muted)' }}
         >
-          Stub is completely private and open-source. Please consider{' '}
+          Stub is a receipt-style day tracker, where you predict 3 things that you think will happen to you, and then at the end you see whether your day got like that. Then just get your Stub containing a summary !. Please consider{' '}
           <a
             href="https://github.com/thesamarian/Stub"
             target="_blank"
@@ -56,6 +56,7 @@ export function WelcomeScreen({ initialMoniker, onStart }: WelcomeScreenProps) {
             starring the repo
           </a>{' '}
           if you like it!
+          And share with whoever need this
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-3">
