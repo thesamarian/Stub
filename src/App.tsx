@@ -63,6 +63,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const tearLockRef = useRef(false);
+  const [soundNotice, setSoundNotice] = useState<'on' | 'off' | null>(null);
 
   useEffect(() => {
     if (!showSplash) return;
@@ -86,6 +87,12 @@ export default function App() {
   useEffect(() => {
     saveStubDrawer(stubs);
   }, [stubs]);
+
+  useEffect(() => {
+    if (!soundNotice) return;
+    const timer = window.setTimeout(() => setSoundNotice(null), 1400);
+    return () => window.clearTimeout(timer);
+  }, [soundNotice]);
 
   const displayDate = useMemo(
     () => formatDisplayDate(draft.dateISO),
@@ -323,6 +330,7 @@ export default function App() {
     setDraft((prev) => {
       const nextMuted = !prev.soundMuted;
       if (!nextMuted) playTapClick(false);
+      setSoundNotice(nextMuted ? 'off' : 'on');
       return { ...prev, soundMuted: nextMuted };
     });
   };
@@ -356,15 +364,43 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton />
 
+            {soundNotice && (
+              <span
+                className="hidden sm:inline-flex items-center rounded-md border px-2 py-1 text-[11px] font-semibold"
+                style={{
+                  borderColor: 'var(--stub-ui-border)',
+                  backgroundColor: 'var(--stub-ui-surface-alt)',
+                  color:
+                    soundNotice === 'off'
+                      ? 'var(--stub-ui-muted)'
+                      : 'var(--stub-ui-text)',
+                }}
+              >
+                {soundNotice === 'off' ? 'Muted' : 'Sound On'}
+              </span>
+            )}
+
             <button
               type="button"
               onClick={toggleSound}
               aria-label={draft.soundMuted ? 'Unmute sounds' : 'Mute sounds'}
-              title={draft.soundMuted ? 'Unmute sounds' : 'Mute sounds'}
+              aria-pressed={draft.soundMuted}
+              title={
+                draft.soundMuted
+                  ? 'Sound muted — click to unmute'
+                  : 'Sound on — click to mute'
+              }
               className="flex h-10 w-10 items-center justify-center rounded-lg border transition-transform active:scale-95"
               style={{
-                borderColor: 'var(--stub-ui-border)',
-                color: 'var(--stub-ui-muted)',
+                borderColor: draft.soundMuted
+                  ? 'var(--stub-accent)'
+                  : 'var(--stub-ui-border)',
+                backgroundColor: draft.soundMuted
+                  ? 'var(--stub-ui-surface-alt)'
+                  : 'transparent',
+                color: draft.soundMuted
+                  ? 'var(--stub-accent)'
+                  : 'var(--stub-ui-text)',
               }}
             >
               {draft.soundMuted ? (
