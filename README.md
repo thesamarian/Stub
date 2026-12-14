@@ -22,7 +22,10 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 ## Themes
 
 * CHANGE the themes under Customize tab. Ranging from Classic Thermal To Dreamy Cloud To even having the choice to choose the colors yourself !
-
+<p align="center">
+  <img src="theme-1.png" width="45%">
+  <img src="theme-2.png" width="45%">
+  
 ## Features
 
 * Track your claims ( **DONE** / **MISSED** with optional reasons). You can even type in what happend instead
