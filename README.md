@@ -1,50 +1,56 @@
 <div align="center">
 
+<img src="./stub-icon.png" alt="Stub app icon" width="96" />
+
 # Stub
 
-**A receipt-style daily log for what you claim vs. what actually happened.**
-
-[Live Web App](https://thesamarian.github.io/Stub/) · [Download v1.2 APK](https://github.com/thesamarian/Stub/releases/tag/v1.2.0)
+[Web app](https://thesamarian.github.io/Stub/) · [Download the latest version](https://github.com/thesamarian/Stub/releases/latest)
 
 </div>
 
-Write up to 3 claims for the day, lock them in, check off what landed, log side quests, stamp the receipt, and swipe to tear it into your drawer.
+It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happened.
 
-## What's New in v1.2.0
+## What's New
 
-- **Service Worker shift pings:** Moved foreground and TWA notifications from `new Notification()` to `serviceWorker.ready.showNotification`, plus a **Test Ping** button inside Shift Pings.
-- **One-line mobile header:** Kept the mood badge (`WRITE THEM`, `LOCKED IT`, `WOAH`, `DONE !`) visible on small screens while keeping all header actions on a single row.
-- **Serial & storage fixes:** Removed redundant hash prefixes on serial numbers and squashed stale-cache / blank-screen issues.
-- **Release asset:** Shipped as `Stub v1.2.apk` (TWA wrapper) alongside the PWA.
+- **Stub v1.2.0 is out:** Service Worker shift pings with a Test Ping button, one-line mobile header with the mood pill, cleaner serial numbers, and `Stub v1.2.apk` on GitHub Releases.
 
-## How It Works
-
-1. **Claim (up to 3):** Add your commitments for the day and lock them in.
-2. **Reality Check:** Mark items **DONE** or **MISSED** (with optional reasons) and log unplanned side quests.
-3. **Stamp & Tear:** Pick a preset or custom stamp (up to 16 chars), write a reflection note, and swipe across the tear line to archive.
-4. **Drawer & Export:** Revisit past stubs, roll missed claims into a new stub, copy plain text, or export a PNG receipt.
+<p align="center">
+  <img src="./stub-v1-2-showcase.png" alt="Stub v1.2.0 showcase poster" width="420" />
+</p>
 
 ## App Look
 
-| Ledger & Lock | Reality Check | Receipt & Stamps | Exported Stub |
-| :---: | :---: | :---: | :---: |
-| ![Ledger](docs/1000032226.png) | ![Reality Check](docs/1000032228.png) | ![Receipt](docs/1000032229.png) | ![Exported PNG](docs/1000032230.png) |
+<p align="center">
+  <img src="./1000032226.png" alt="Stub home claim screen" width="180" />
+  <img src="./1000032228.png" alt="Stub reality check screen" width="180" />
+  <img src="./1000032229.png" alt="Stub receipt and stamps" width="180" />
+  <img src="./1000032230.png" alt="Stub exported PNG" width="180" />
+  <img src="./1000032227.png" alt="Stub drawer saved stubs" width="180" />
+</p>
 
-### Themes & Drawer
+## Themes
 
-Switch presets or customize paper, ink, and accent colors from **Customize** — dark, mint, plum, sand, rose, and sky-blue moods all stay local.
+- CHANGE the themes under Customize tab. Ranging from dark and classic presets to light moods and picking the colors yourself!
 
-| Mint | Plum | Sand | Rose | Sky Blue | Drawer |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| ![Mint](docs/1000032237.png) | ![Plum](docs/1000032238.png) | ![Sand](docs/1000032239.png) | ![Rose](docs/1000032240.png) | ![Sky Blue](docs/1000032241.png) | ![Drawer](docs/1000032227.png) |
+<p align="center">
+  <img src="./1000032236.png" width="31%" />
+  <img src="./1000032237.png" width="31%" />
+  <img src="./1000032238.png" width="31%" />
+  <img src="./1000032239.png" width="31%" />
+  <img src="./1000032240.png" width="31%" />
+  <img src="./1000032241.png" width="31%" />
+</p>
 
 ## Features
 
-- **Local-first & private:** Claims, stamps, themes, and drawer history save locally on your device.
-- **Audio & haptics:** Printer, stamp, and tap feedback with a mute toggle.
-- **PWA + TWA:** Runs in the browser or full-screen via the Android APK.
-- **Built with:** Vite, TypeScript, Tailwind CSS, and a PWA service worker.
+- Track your claims ( **DONE** / **MISSED** with optional reasons). You can even type in what happened instead.
+- Custom stamps and theme customization saved locally in the browser.
+- Completely Private. Everything saves locally on your device.
 
-## Roadmap
+<details>
+<summary><strong>THE APK AND DEV STUFF</strong></summary>
 
-- **v2.0.0 (Native Kotlin / Jetpack Compose):** True OS-scheduled reminders, home-screen widgets, and deeper Android integration.
+- **Android App :** Wrapped as a TWA so it runs full-screen without a browser URL bar. Grab `Stub v1.2.apk` from [GitHub Releases](https://github.com/thesamarian/Stub/releases/latest).
+- **Built With:** Vite, TypeScript, and a PWA setup!
+
+</details>
