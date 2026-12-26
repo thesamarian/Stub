@@ -12,7 +12,7 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 
 ## What's New
 
-- **Stub v1.2.0 is out:** Service Worker shift pings with a Test Ping button, one-line mobile header with the mood pill, cleaner serial numbers, and `Stub v1.2.apk` on GitHub Releases.
+- **Stub v1.2.0 is out:** Notification support is available, cleaner serial numbers, and `Stub v1.2.apk` on GitHub Releases.
 
 <p align="center">
   <img src="./stub-v1-2-showcase.png" alt="Stub v1.2.0 showcase poster" width="420" />
