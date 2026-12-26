@@ -24,9 +24,16 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
   <img src="./1000032226.png" alt="Stub home claim screen" width="180" />
   <img src="./1000032228.png" alt="Stub reality check screen" width="180" />
   <img src="./1000032229.png" alt="Stub receipt and stamps" width="180" />
-  <img src="./1000032230.png" alt="Stub exported PNG" width="180" />
   <img src="./1000032227.png" alt="Stub drawer saved stubs" width="180" />
 </p>
+
+
+## Receipts look 
+
+<p align="center">
+  <img src="./1000032230.png" alt="Stub exported PNG" width="180" />
+</p>
+
 
 ## Themes
 
