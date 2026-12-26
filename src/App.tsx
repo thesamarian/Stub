@@ -108,6 +108,25 @@ function getReceiptMood(
   return { tag: 'Write them', line: '3 claims. Lock them for today' };
 }
 
+async function showStubNotification(title: string, body: string, tag?: string) {
+  if (
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'granted'
+  ) {
+    return;
+  }
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, { body, tag });
+      return;
+    }
+  } catch {}
+  try {
+    new Notification(title, { body, tag });
+  } catch {}
+}
+
 export default function App() {
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
   const [draft, setDraft] = useState<DayDraft>(() => loadDraft());
@@ -127,7 +146,10 @@ export default function App() {
   const [nowHour, setNowHour] = useState<number>(() => new Date().getHours());
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowHour(new Date().getHours()), 60_000);
+    const id = window.setInterval(
+      () => setNowHour(new Date().getHours()),
+      60_000
+    );
     return () => window.clearInterval(id);
   }, []);
 
@@ -157,9 +179,7 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(REMINDER_PREF_KEY, JSON.stringify(reminders));
-    } catch {
-      // Ignore storage quota issues
-    }
+    } catch {}
   }, [reminders]);
 
   useEffect(() => {
@@ -185,15 +205,12 @@ export default function App() {
       const slotId = `${dayKey}-${slot}`;
       if (reminders.lastFiredSlot === slotId) return;
 
-      new Notification(
+      void showStubNotification(
         slot === 'AM' ? 'Stub · Register Open' : 'Stub · Last Call',
-        {
-          body:
-            slot === 'AM'
-              ? 'Put 3 claims on the tape before the day hijacks you.'
-              : 'Did reality match the receipt? Stamp it and tear.',
-          tag: slotId,
-        }
+        slot === 'AM'
+          ? 'Put 3 claims on the tape before the day hijacks you.'
+          : 'Did reality match the receipt? Stamp it and tear.',
+        slotId
       );
 
       setReminders((prev) => ({ ...prev, lastFiredSlot: slotId }));
@@ -211,7 +228,10 @@ export default function App() {
   }, [soundNotice]);
 
   const isEveningPhase = nowHour >= 19 || nowHour < 5;
-  const mood = useMemo(() => getReceiptMood(draft, isEveningPhase), [draft, isEveningPhase]);
+  const mood = useMemo(
+    () => getReceiptMood(draft, isEveningPhase),
+    [draft, isEveningPhase]
+  );
 
   const displayDate = useMemo(
     () => formatDisplayDate(draft.dateISO),
@@ -445,9 +465,7 @@ export default function App() {
       await navigator.clipboard.writeText(text);
       setCopiedId(stubToCopy.id);
       setTimeout(() => setCopiedId(null), 1800);
-    } catch {
-      // Clipboard fallback ignored if blocked
-    }
+    } catch {}
   };
 
   const toggleSound = () => {
@@ -478,16 +496,12 @@ export default function App() {
   const handleTestPing = () => {
     playStampThud(draft.soundMuted);
     triggerHaptic(20);
-    if (
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'granted'
-    ) {
-      new Notification('Stub · Test Ping', {
-        body: isEveningPhase
-          ? 'Evening check: did you actually do what you claimed?'
-          : 'Morning check: 3 claims, zero excuses.',
-      });
-    }
+    void showStubNotification(
+      'Stub · Test Ping',
+      isEveningPhase
+        ? 'Evening check: did you actually do what you claimed?'
+        : 'Morning check: 3 claims, zero excuses.'
+    );
   };
 
   if (!profile.onboarded) {
@@ -516,7 +530,7 @@ export default function App() {
               Stub
             </span>
             <span
-              className="receipt-font hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase sm:inline-flex"
+              className="receipt-font inline-flex shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase whitespace-nowrap sm:px-2 sm:text-[10px]"
               style={{
                 borderColor: 'var(--stub-accent)',
                 color: 'var(--stub-accent)',
@@ -638,7 +652,6 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-7">
-        {/* Playful register strip */}
         <div
           className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs"
           style={{
@@ -663,7 +676,7 @@ export default function App() {
               className="receipt-font hidden sm:inline"
               style={{ color: 'var(--stub-ui-muted)' }}
             >
-              · #{nextSerial}
+              · {nextSerial}
             </span>
           </div>
 
