@@ -271,4 +271,4 @@ export function StubDrawer({
       </div>
     </div>
   );
-}{
+}
