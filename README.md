@@ -32,6 +32,8 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 
 <p align="center">
   <img src="./1000032230.png" alt="Stub exported PNG" width="180" />
+  <img src="./1000032243.png" alt="Stub exported PNG" width="180" />
+  <img src="./1000032244.png" alt="Stub exported PNG" width="180" />
 </p>
 
 
