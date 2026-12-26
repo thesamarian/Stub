@@ -94,18 +94,18 @@ function getReceiptMood(
   isEveningPhase: boolean
 ): { tag: string; line: string } {
   if (draft.torn) {
-    return { tag: 'RIPPED', line: 'Archived. Tomorrow starts fresh.' };
+    return { tag: 'DONE !', line: 'Saved in your drawer. Come back again!' };
   }
   if (draft.printed) {
-    return { tag: 'HOT OFF ROLL', line: 'Slap a stamp on it and rip.' };
+    return { tag: 'Woah', line: 'Put a stamp and rip your Stub' };
   }
   if (draft.locked) {
-    return { tag: 'SEALED', line: 'No take-backs. Log the chaos.' };
+    return { tag: 'Locked It', line: 'Locked. Lets see what would happen' };
   }
   if (isEveningPhase) {
-    return { tag: 'CLOSING TIME', line: 'Reality check before lights out.' };
+    return { tag: 'Closing Time', line: 'See before light goes out !!' };
   }
-  return { tag: 'OPEN TAB', line: 'Call your shot. Max 3 claims.' };
+  return { tag: 'Write them', line: '3 claims. Lock them for today' };
 }
 
 export default function App() {
