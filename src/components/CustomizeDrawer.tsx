@@ -95,7 +95,7 @@ export function CustomizeDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px] transition-opacity duration-300"
       role="dialog"
       aria-modal="true"
       aria-labelledby="customize-title"
@@ -104,14 +104,13 @@ export function CustomizeDrawer({
       }}
     >
       <div
-        className="drawer-scroll overscroll-contain flex h-full w-full max-w-md flex-col overflow-y-auto border-l shadow-2xl"
+        className="drawer-scroll stub-glass-surface overscroll-contain flex h-full w-full max-w-md flex-col overflow-y-auto border-l shadow-2xl"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
           color: 'var(--stub-ui-text)',
         }}
       >
-        {/* Header */}
         <div
           className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b px-5 py-4"
           style={{
@@ -133,7 +132,7 @@ export function CustomizeDrawer({
               onClick={handleSurpriseMe}
               aria-label="Randomize theme"
               title="Surprise me"
-              className="flex h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-transform active:scale-95"
+              className="stub-press flex h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -147,7 +146,7 @@ export function CustomizeDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close customize studio"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border transition-transform active:scale-95"
+              className="stub-press flex h-11 w-11 items-center justify-center rounded-xl border"
               style={{
                 borderColor: 'var(--stub-ui-border)',
                 color: 'var(--stub-ui-text)',
@@ -158,9 +157,7 @@ export function CustomizeDrawer({
           </div>
         </div>
 
-        {/* Body */}
         <div className="flex-1 space-y-6 p-5">
-          {/* Receipt Moniker */}
           <div>
             <label
               htmlFor="studio-moniker"
@@ -179,7 +176,7 @@ export function CustomizeDrawer({
                 if (!moniker.trim()) onChangeMoniker('LOCAL USER');
               }}
               placeholder="LOCAL USER"
-              className="mt-2 min-h-[44px] w-full rounded-xl border px-3.5 text-sm outline-none"
+              className="mt-2 min-h-[44px] w-full rounded-xl border px-3.5 text-sm outline-none transition-colors duration-300"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -188,7 +185,6 @@ export function CustomizeDrawer({
             />
           </div>
 
-          {/* Vibe Presets */}
           <div>
             <h3
               className="text-xs font-semibold tracking-wider uppercase"
@@ -197,7 +193,7 @@ export function CustomizeDrawer({
               Vibe Presets
             </h3>
             <div className="mt-2.5 grid grid-cols-1 gap-2">
-              {vibeList.map((preset) => {
+              {vibeList.map((preset, idx) => {
                 const active =
                   theme.mode === 'preset' && theme.vibe === preset.id;
                 const swatchBg =
@@ -209,8 +205,9 @@ export function CustomizeDrawer({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectVibe(preset.id)}
-                    className="flex min-h-[54px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-transform active:scale-[0.98]"
+                    className="animate-item-in stub-press flex min-h-[54px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-300"
                     style={{
+                      animationDelay: `${idx * 35}ms`,
                       backgroundColor: active
                         ? 'var(--stub-ui-surface-alt)'
                         : 'transparent',
@@ -257,7 +254,6 @@ export function CustomizeDrawer({
             </div>
           </div>
 
-          {/* Fun & Tactile Controls */}
           <div
             className="space-y-3 border-t pt-5"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -286,7 +282,7 @@ export function CustomizeDrawer({
                       onClick={() =>
                         onChangeTheme({ ...theme, stampInk: opt.id })
                       }
-                      className="flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-transform active:scale-95"
+                      className="stub-press flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors duration-300"
                       style={{
                         backgroundColor: active
                           ? 'var(--stub-ui-surface-alt)'
@@ -325,7 +321,7 @@ export function CustomizeDrawer({
                       onClick={() =>
                         onChangeTheme({ ...theme, paperWear: wear.id })
                       }
-                      className="min-h-[42px] rounded-xl border px-2 py-2 text-xs font-semibold transition-transform active:scale-95"
+                      className="stub-press min-h-[42px] rounded-xl border px-2 py-2 text-xs font-semibold transition-colors duration-300"
                       style={{
                         backgroundColor: active
                           ? 'var(--stub-accent)'
@@ -350,7 +346,7 @@ export function CustomizeDrawer({
               onClick={() =>
                 onChangeTheme({ ...theme, tiltEnabled: !tiltEnabled })
               }
-              className="flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors"
+              className="stub-press flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors duration-300"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -358,7 +354,7 @@ export function CustomizeDrawer({
             >
               <span>3D pointer tilt &amp; sheen</span>
               <span
-                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors"
+                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors duration-300"
                 style={{
                   backgroundColor: tiltEnabled
                     ? 'var(--stub-accent)'
@@ -366,7 +362,7 @@ export function CustomizeDrawer({
                 }}
               >
                 <span
-                  className="h-5 w-5 rounded-full bg-white transition-transform duration-150"
+                  className="h-5 w-5 rounded-full bg-white transition-transform duration-300 ease-out"
                   style={{
                     transform: tiltEnabled
                       ? 'translate3d(20px, 0, 0)'
@@ -377,7 +373,6 @@ export function CustomizeDrawer({
             </button>
           </div>
 
-          {/* Custom / Manual: Background */}
           <div
             className="space-y-3 border-t pt-5"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -399,7 +394,7 @@ export function CustomizeDrawer({
                 <button
                   type="button"
                   onClick={() => updateManual({ backdropType: 'solid' })}
-                  className="min-h-[32px] rounded-md px-2.5 text-xs font-semibold"
+                  className="stub-press min-h-[32px] rounded-md px-2.5 text-xs font-semibold transition-colors duration-250"
                   style={{
                     backgroundColor:
                       theme.backdropType === 'solid'
@@ -416,7 +411,7 @@ export function CustomizeDrawer({
                 <button
                   type="button"
                   onClick={() => updateManual({ backdropType: 'gradient' })}
-                  className="min-h-[32px] rounded-md px-2.5 text-xs font-semibold"
+                  className="stub-press min-h-[32px] rounded-md px-2.5 text-xs font-semibold transition-colors duration-250"
                   style={{
                     backgroundColor:
                       theme.backdropType === 'gradient'
@@ -531,7 +526,6 @@ export function CustomizeDrawer({
             )}
           </div>
 
-          {/* Custom / Manual: Stub Surface */}
           <div
             className="space-y-3 border-t pt-5"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -606,7 +600,7 @@ export function CustomizeDrawer({
                     type="button"
                     onClick={() => updateManual({ accent: swatch.color })}
                     aria-label={`Select ${swatch.name} accent`}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border-2 transition-transform active:scale-90"
+                    className="stub-press flex h-10 w-10 items-center justify-center rounded-lg border-2"
                     style={{
                       backgroundColor: swatch.color,
                       borderColor: active ? '#FFFFFF' : 'transparent',
@@ -619,7 +613,6 @@ export function CustomizeDrawer({
             </div>
           </div>
 
-          {/* Typography & Edges */}
           <div
             className="space-y-3 border-t pt-5"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -641,7 +634,7 @@ export function CustomizeDrawer({
                     onClick={() =>
                       onChangeTheme({ ...theme, edge: edge.id })
                     }
-                    className="min-h-[44px] rounded-xl border px-2 py-2 text-xs font-semibold transition-transform active:scale-95"
+                    className="stub-press min-h-[44px] rounded-xl border px-2 py-2 text-xs font-semibold transition-colors duration-300"
                     style={{
                       backgroundColor: active
                         ? 'var(--stub-accent)'
@@ -668,7 +661,7 @@ export function CustomizeDrawer({
                     onClick={() =>
                       onChangeTheme({ ...theme, font: font.id })
                     }
-                    className="flex min-h-[46px] items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-medium transition-transform active:scale-[0.98]"
+                    className="stub-press flex min-h-[46px] items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-medium transition-colors duration-300"
                     style={{
                       fontFamily: font.stack,
                       backgroundColor: active
@@ -698,7 +691,7 @@ export function CustomizeDrawer({
               onClick={() =>
                 onChangeTheme({ ...theme, grain: !theme.grain })
               }
-              className="flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors"
+              className="stub-press flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors duration-300"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -706,7 +699,7 @@ export function CustomizeDrawer({
             >
               <span>Subtle paper grain texture</span>
               <span
-                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors"
+                className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors duration-300"
                 style={{
                   backgroundColor: theme.grain
                     ? 'var(--stub-accent)'
@@ -714,7 +707,7 @@ export function CustomizeDrawer({
                 }}
               >
                 <span
-                  className="h-5 w-5 rounded-full bg-white transition-transform duration-150"
+                  className="h-5 w-5 rounded-full bg-white transition-transform duration-300 ease-out"
                   style={{
                     transform: theme.grain
                       ? 'translate3d(20px, 0, 0)'
@@ -725,7 +718,6 @@ export function CustomizeDrawer({
             </button>
           </div>
 
-          {/* Reset */}
           <div
             className="border-t pt-4"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -733,7 +725,7 @@ export function CustomizeDrawer({
             <button
               type="button"
               onClick={() => onChangeTheme(DEFAULT_THEME)}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-transform active:scale-95"
+              className="stub-press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold"
               style={{
                 borderColor: 'var(--stub-ui-border)',
                 color: 'var(--stub-ui-muted)',
