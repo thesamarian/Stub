@@ -5,11 +5,11 @@
 # Stub
 
 
-[Live Web App](https://thesamarian.github.io/Stub/) · [Download APK (v1.0.0)](https://github.com/thesamarian/Stub/releases/latest)
+[Web app](https://thesamarian.github.io/Stub/) · [Download the latest version](https://github.com/thesamarian/Stub/releases/latest)
 
 </div>
 
-It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happen, with custom stamps, themes, and a swipe-to-tear stub showing the summary.
+It is a receipt-style daily log app for seeing what you claim/think about your day vs. what actually happened.
 
 ## What's New
 
