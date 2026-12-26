@@ -43,9 +43,9 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 - Completely Private. Everything saves locally in your device
 
 <details>
-<summary><strong>Android APK & Under the Hood</strong></summary>
+<summary><strong>THE APK AND DEV STUFF</strong></summary>
 
-- **Android App (TWA):** Wrapped as a Trusted Web Activity so it runs full-screen without a browser URL bar. Grab the latest `.apk` from [GitHub Releases](https://github.com/thesamarian/Stub/releases/latest).
-- **Built With:** Vite, TypeScript, and a PWA setup hosted via GitHub Pages.
+- **Android App :** Wrapped as a TWA so it runs full-screen without a browser URL bar. Grab the latest `.apk` from [GitHub Releases](https://github.com/thesamarian/Stub/releases/latest).
+- **Built With:** Vite, TypeScript, and a PWA setup !
 
 </details>
