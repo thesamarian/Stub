@@ -77,13 +77,12 @@ export function DailyTracker({
   return (
     <section
       aria-label="Today's Ledger"
-      className="flex flex-col gap-5 rounded-2xl border p-4 sm:p-6"
+      className="stub-glass-surface flex flex-col gap-5 rounded-2xl border p-4 sm:p-6"
       style={{
         backgroundColor: 'var(--stub-ui-surface)',
         borderColor: 'var(--stub-ui-border)',
       }}
     >
-      {/* Header row */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <p
@@ -105,7 +104,7 @@ export function DailyTracker({
           <button
             type="button"
             onClick={onUnlockClaims}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-transform active:scale-95"
+            className="stub-press inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap"
             style={{
               borderColor: 'var(--stub-ui-border)',
               color: 'var(--stub-ui-muted)',
@@ -120,7 +119,7 @@ export function DailyTracker({
           <button
             type="button"
             onClick={onStartNewStub}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-95"
+            className="stub-press inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
             style={{
               borderColor: 'var(--stub-ui-border)',
               backgroundColor: 'var(--stub-ui-surface-alt)',
@@ -133,7 +132,6 @@ export function DailyTracker({
         )}
       </div>
 
-      {/* Phase 1: Claim input when unlocked */}
       {!locked && (
         <div className="space-y-3">
           <form onSubmit={handleClaimSubmit} className="flex gap-2">
@@ -149,7 +147,7 @@ export function DailyTracker({
                   : `Claim ${claims.length + 1} of 3 (e.g. Finish draft)`
               }
               aria-label="New claim for today"
-              className="min-h-[46px] flex-1 rounded-xl border px-3.5 text-sm outline-none transition-colors disabled:opacity-50"
+              className="min-h-[46px] flex-1 rounded-xl border px-3.5 text-sm outline-none transition-colors duration-300 disabled:opacity-50"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -160,7 +158,7 @@ export function DailyTracker({
               type="submit"
               disabled={!claimInput.trim() || claims.length >= 3}
               aria-label="Add claim"
-              className="inline-flex min-h-[46px] min-w-[46px] items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-95 disabled:opacity-40"
+              className="stub-press inline-flex min-h-[46px] min-w-[46px] shrink-0 items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
@@ -179,16 +177,22 @@ export function DailyTracker({
               Lock up to 3 clear commitments for today.
             </p>
           ) : (
-            <ul className="divide-y" style={{ borderColor: 'var(--stub-ui-border)' }}>
+            <ul
+              className="divide-y"
+              style={{ borderColor: 'var(--stub-ui-border)' }}
+            >
               {claims.map((claim, idx) => (
                 <li
                   key={claim.id}
-                  className="flex items-center justify-between gap-3 py-2.5"
-                  style={{ borderColor: 'var(--stub-ui-border)' }}
+                  className="animate-item-in flex items-center justify-between gap-3 py-2.5"
+                  style={{
+                    borderColor: 'var(--stub-ui-border)',
+                    animationDelay: `${idx * 55}ms`,
+                  }}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className="text-xs font-mono tabular-nums"
+                      className="font-mono text-xs tabular-nums"
                       style={{ color: 'var(--stub-ui-muted)' }}
                     >
                       0{idx + 1}
@@ -201,7 +205,7 @@ export function DailyTracker({
                     type="button"
                     onClick={() => onRemoveClaim(claim.id)}
                     aria-label={`Remove claim ${claim.text}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors"
+                    className="stub-press flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                     style={{ color: 'var(--stub-ui-muted)' }}
                   >
                     <X className="h-4 w-4" />
@@ -215,7 +219,7 @@ export function DailyTracker({
             <button
               type="button"
               onClick={onLockClaims}
-              className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98]"
+              className="stub-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
@@ -230,7 +234,6 @@ export function DailyTracker({
         </div>
       )}
 
-      {/* Phase 2: Locked claims + Reality Check */}
       {locked && (
         <div className="space-y-4">
           <div
@@ -244,7 +247,7 @@ export function DailyTracker({
           </div>
 
           <ul className="space-y-2.5">
-            {claims.map((claim) => {
+            {claims.map((claim, idx) => {
               const isDone = claim.status === 'done';
               const isMissed = claim.status === 'missed';
               const showReasonPicker = missTargetId === claim.id;
@@ -252,12 +255,13 @@ export function DailyTracker({
               return (
                 <li
                   key={claim.id}
-                  className="rounded-xl border transition-colors"
+                  className="animate-item-in rounded-xl border transition-colors duration-300"
                   style={{
                     backgroundColor: 'var(--stub-ui-surface-alt)',
                     borderColor: isDone
                       ? 'var(--stub-accent)'
                       : 'var(--stub-ui-border)',
+                    animationDelay: `${idx * 55}ms`,
                   }}
                 >
                   <div className="flex items-center gap-2 p-2">
@@ -268,10 +272,10 @@ export function DailyTracker({
                         setMissTargetId(null);
                         onToggleDone(claim.id);
                       }}
-                      className="flex min-h-[44px] flex-1 items-center gap-3 rounded-lg px-2 text-left transition-opacity disabled:cursor-default"
+                      className="flex min-h-[44px] flex-1 items-center gap-3 rounded-lg px-2 text-left transition-opacity duration-300 disabled:cursor-default"
                     >
                       <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold transition-colors"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold transition-all duration-300"
                         style={{
                           backgroundColor: isDone
                             ? 'var(--stub-accent)'
@@ -290,8 +294,8 @@ export function DailyTracker({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p
-                          className={`text-sm font-medium leading-snug ${
-                            isMissed ? 'line-through opacity-60' : ''
+                          className={`stub-strike text-sm font-medium leading-snug ${
+                            isMissed ? 'stub-strike-active opacity-60' : ''
                           }`}
                         >
                           {claim.text}
@@ -329,7 +333,7 @@ export function DailyTracker({
                             setMissTargetId(showReasonPicker ? null : claim.id);
                           }
                         }}
-                        className="min-h-[44px] shrink-0 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-transform active:scale-95"
+                        className="stub-press min-h-[44px] shrink-0 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap"
                         style={{
                           borderColor:
                             isMissed || showReasonPicker
@@ -346,10 +350,9 @@ export function DailyTracker({
                     )}
                   </div>
 
-                  {/* Miss Reason Chips + Custom Reason Input */}
                   {showReasonPicker && !torn && (
                     <div
-                      className="space-y-2 border-t p-2.5"
+                      className="animate-item-in space-y-2 border-t p-2.5"
                       style={{ borderColor: 'var(--stub-ui-border)' }}
                     >
                       <div className="grid grid-cols-2 gap-1.5">
@@ -365,7 +368,7 @@ export function DailyTracker({
                                 onMarkMissed(claim.id, preset);
                                 setMissTargetId(null);
                               }}
-                              className="min-h-[40px] rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-transform active:scale-95"
+                              className="stub-press min-h-[40px] rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
                               style={{
                                 backgroundColor: active
                                   ? 'var(--stub-accent)'
@@ -405,7 +408,7 @@ export function DailyTracker({
                         <button
                           type="submit"
                           disabled={!customMissInput.trim()}
-                          className="min-h-[42px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40"
+                          className="stub-press min-h-[42px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40"
                           style={{
                             backgroundColor: 'var(--stub-accent)',
                             color: '#FFFFFF',
@@ -421,7 +424,6 @@ export function DailyTracker({
             })}
           </ul>
 
-          {/* Unplanned / Side Quests */}
           <div
             className="border-t pt-4"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -431,7 +433,7 @@ export function DailyTracker({
                 Unplanned / Side Quests
               </h2>
               <span
-                className="text-xs font-mono tabular-nums"
+                className="font-mono text-xs tabular-nums"
                 style={{ color: 'var(--stub-ui-muted)' }}
               >
                 {sideQuests.length} logged
@@ -458,7 +460,7 @@ export function DailyTracker({
                   type="submit"
                   disabled={!questInput.trim()}
                   aria-label="Add unplanned item"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-95 disabled:opacity-40"
+                  className="stub-press inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40"
                   style={{
                     backgroundColor: 'var(--stub-ui-surface-alt)',
                     borderColor: 'var(--stub-ui-border)',
@@ -473,11 +475,14 @@ export function DailyTracker({
 
             {sideQuests.length > 0 && (
               <ul className="mt-2.5 space-y-1.5">
-                {sideQuests.map((quest) => (
+                {sideQuests.map((quest, idx) => (
                   <li
                     key={quest.id}
-                    className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm"
-                    style={{ backgroundColor: 'var(--stub-ui-surface-alt)' }}
+                    className="animate-item-in flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm"
+                    style={{
+                      backgroundColor: 'var(--stub-ui-surface-alt)',
+                      animationDelay: `${idx * 40}ms`,
+                    }}
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span
@@ -493,7 +498,7 @@ export function DailyTracker({
                         type="button"
                         onClick={() => onRemoveSideQuest(quest.id)}
                         aria-label={`Delete item ${quest.text}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
+                        className="stub-press flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
                         style={{ color: 'var(--stub-ui-muted)' }}
                       >
                         <X className="h-3.5 w-3.5" />
@@ -505,12 +510,11 @@ export function DailyTracker({
             )}
           </div>
 
-          {/* Print Today's Stub CTA */}
           {!printed && !torn && (
             <button
               type="button"
               onClick={onPrintStub}
-              className="mt-1 flex w-full min-h-[50px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition-transform active:scale-[0.98]"
+              className="stub-press mt-1 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
