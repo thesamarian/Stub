@@ -234,11 +234,11 @@ export const MISS_REASON_PRESETS: MissReasonPreset[] = [
   'Low energy',
   'Ran out of time',
   'Not for me',
-  'Thought a lil more good luck',
+  'Tired !',
 ];
 
 export const STAMP_PRESETS: PresetStamp[] = [
-  'VERIFIED',
+  'DID IT !',
   'COMPLETED',
   'HALF DONE ATLEAST',
   'MISSED',
