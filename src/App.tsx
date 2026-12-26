@@ -1,4 +1,15 @@
-import { Archive, ArrowLeft, Palette, Volume2, VolumeX } from 'lucide-react';
+import {
+  Archive,
+  ArrowLeft,
+  Bell,
+  Moon,
+  Palette,
+  RotateCcw,
+  Sparkles,
+  Sun,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CustomizeDrawer } from './components/CustomizeDrawer';
 import { DailyTracker } from './components/DailyTracker';
@@ -41,6 +52,33 @@ import {
   saveTheme,
 } from './utils/storage';
 
+const REMINDER_PREF_KEY = 'stub_daily_reminders_v1';
+
+interface ReminderPrefs {
+  enabled: boolean;
+  morningTime: string;
+  eveningTime: string;
+  lastFiredSlot?: string;
+}
+
+function loadReminderPrefs(): ReminderPrefs {
+  try {
+    const raw = localStorage.getItem(REMINDER_PREF_KEY);
+    if (!raw) {
+      return { enabled: false, morningTime: '08:30', eveningTime: '21:00' };
+    }
+    const parsed = JSON.parse(raw) as Partial<ReminderPrefs>;
+    return {
+      enabled: Boolean(parsed.enabled),
+      morningTime: parsed.morningTime || '08:30',
+      eveningTime: parsed.eveningTime || '21:00',
+      lastFiredSlot: parsed.lastFiredSlot,
+    };
+  } catch {
+    return { enabled: false, morningTime: '08:30', eveningTime: '21:00' };
+  }
+}
+
 function makeId(): string {
   if (
     typeof crypto !== 'undefined' &&
@@ -51,19 +89,47 @@ function makeId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function getReceiptMood(
+  draft: DayDraft,
+  isEveningPhase: boolean
+): { tag: string; line: string } {
+  if (draft.torn) {
+    return { tag: 'RIPPED', line: 'Archived. Tomorrow starts fresh.' };
+  }
+  if (draft.printed) {
+    return { tag: 'HOT OFF ROLL', line: 'Slap a stamp on it and rip.' };
+  }
+  if (draft.locked) {
+    return { tag: 'SEALED', line: 'No take-backs. Log the chaos.' };
+  }
+  if (isEveningPhase) {
+    return { tag: 'CLOSING TIME', line: 'Reality check before lights out.' };
+  }
+  return { tag: 'OPEN TAB', line: 'Call your shot. Max 3 claims.' };
+}
+
 export default function App() {
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
   const [draft, setDraft] = useState<DayDraft>(() => loadDraft());
   const [theme, setTheme] = useState<ThemeConfig>(() => loadTheme());
   const [stubs, setStubs] = useState<SavedStub[]>(() => loadStubDrawer());
+  const [reminders, setReminders] = useState<ReminderPrefs>(() =>
+    loadReminderPrefs()
+  );
 
   const [showSplash, setShowSplash] = useState<boolean>(() => profile.onboarded);
-
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [reminderOpen, setReminderOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const tearLockRef = useRef(false);
   const [soundNotice, setSoundNotice] = useState<'on' | 'off' | null>(null);
+  const [nowHour, setNowHour] = useState<number>(() => new Date().getHours());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowHour(new Date().getHours()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!showSplash) return;
@@ -89,10 +155,63 @@ export default function App() {
   }, [stubs]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(REMINDER_PREF_KEY, JSON.stringify(reminders));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [reminders]);
+
+  useEffect(() => {
+    if (!reminders.enabled) return;
+    if (
+      typeof Notification === 'undefined' ||
+      Notification.permission !== 'granted'
+    ) {
+      return;
+    }
+
+    const checkSlot = () => {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const dayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+      let slot: 'AM' | 'PM' | null = null;
+      if (hhmm >= reminders.morningTime && now.getHours() < 13) slot = 'AM';
+      if (hhmm >= reminders.eveningTime) slot = 'PM';
+      if (!slot) return;
+
+      const slotId = `${dayKey}-${slot}`;
+      if (reminders.lastFiredSlot === slotId) return;
+
+      new Notification(
+        slot === 'AM' ? 'Stub · Register Open' : 'Stub · Last Call',
+        {
+          body:
+            slot === 'AM'
+              ? 'Put 3 claims on the tape before the day hijacks you.'
+              : 'Did reality match the receipt? Stamp it and tear.',
+          tag: slotId,
+        }
+      );
+
+      setReminders((prev) => ({ ...prev, lastFiredSlot: slotId }));
+    };
+
+    checkSlot();
+    const interval = window.setInterval(checkSlot, 30_000);
+    return () => window.clearInterval(interval);
+  }, [reminders]);
+
+  useEffect(() => {
     if (!soundNotice) return;
     const timer = window.setTimeout(() => setSoundNotice(null), 1400);
     return () => window.clearTimeout(timer);
   }, [soundNotice]);
+
+  const isEveningPhase = nowHour >= 19 || nowHour < 5;
+  const mood = useMemo(() => getReceiptMood(draft, isEveningPhase), [draft, isEveningPhase]);
 
   const displayDate = useMemo(
     () => formatDisplayDate(draft.dateISO),
@@ -172,15 +291,20 @@ export default function App() {
     theme,
   ]);
 
+  const carryOverCount = useMemo(
+    () => draft.claims.filter((c) => c.status === 'missed').length,
+    [draft.claims]
+  );
+
   const handleCompleteOnboarding = (moniker: string) => {
-    playTapClick(draft.soundMuted);
-    triggerHaptic(15);
+    playPrinterSequence(draft.soundMuted);
+    triggerHaptic([15, 20]);
     setProfile({ onboarded: true, moniker });
   };
 
   const handleAddClaim = (text: string) => {
     playTapClick(draft.soundMuted);
-    triggerHaptic(15);
+    triggerHaptic(12);
     const newClaim: ClaimItem = { id: makeId(), text, status: 'pending' };
     setDraft((prev) => ({
       ...prev,
@@ -198,19 +322,13 @@ export default function App() {
 
   const handleLockClaims = () => {
     playStampThud(draft.soundMuted);
-    triggerHaptic(15);
-    setDraft((prev) => ({
-      ...prev,
-      locked: true,
-    }));
+    triggerHaptic([15, 25]);
+    setDraft((prev) => ({ ...prev, locked: true }));
   };
 
   const handleUnlockClaims = () => {
     playTapClick(draft.soundMuted);
-    setDraft((prev) => ({
-      ...prev,
-      locked: false,
-    }));
+    setDraft((prev) => ({ ...prev, locked: false }));
   };
 
   const handleToggleDone = (id: string) => {
@@ -242,7 +360,7 @@ export default function App() {
 
   const handleAddSideQuest = (text: string) => {
     playTapClick(draft.soundMuted);
-    triggerHaptic(15);
+    triggerHaptic(12);
     setDraft((prev) => ({
       ...prev,
       sideQuests: [
@@ -263,31 +381,25 @@ export default function App() {
   const handlePrintStub = () => {
     playPrinterSequence(draft.soundMuted);
     triggerHaptic([15, 25, 15]);
-    setDraft((prev) => ({
-      ...prev,
-      printed: true,
-    }));
+    setDraft((prev) => ({ ...prev, printed: true }));
   };
 
   const handleSelectStamp = (stamp: string) => {
     playStampThud(draft.soundMuted);
-    triggerHaptic(15);
-    setDraft((prev) => ({
-      ...prev,
-      chosenStamp: stamp,
-    }));
+    triggerHaptic([20, 15]);
+    setDraft((prev) => ({ ...prev, chosenStamp: stamp }));
   };
 
   const handleChangeNote = (note: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      customNote: note,
-    }));
+    setDraft((prev) => ({ ...prev, customNote: note }));
   };
 
   const handleTearComplete = () => {
     if (draft.torn || tearLockRef.current) return;
     tearLockRef.current = true;
+
+    playPrinterSequence(draft.soundMuted);
+    triggerHaptic([25, 20, 35]);
 
     const finalized: SavedStub = {
       ...currentStub,
@@ -302,11 +414,23 @@ export default function App() {
     }));
   };
 
-  const handleStartNewStub = () => {
+  const handleStartNewStub = (carryMissed = false) => {
     tearLockRef.current = false;
-    playTapClick(draft.soundMuted);
+    playPrinterSequence(draft.soundMuted);
     triggerHaptic(15);
-    setDraft((prev) => createEmptyDraft(prev.soundMuted));
+    setDraft((prev) => {
+      const fresh = createEmptyDraft(prev.soundMuted);
+      if (!carryMissed) return fresh;
+      const carried: ClaimItem[] = prev.claims
+        .filter((c) => c.status === 'missed')
+        .slice(0, 3)
+        .map((c) => ({
+          id: makeId(),
+          text: c.text,
+          status: 'pending',
+        }));
+      return { ...fresh, claims: carried };
+    });
   };
 
   const handleExportPng = (stubToExport: SavedStub) => {
@@ -335,6 +459,37 @@ export default function App() {
     });
   };
 
+  const handleEnableReminders = async () => {
+    if (typeof Notification === 'undefined') {
+      setReminderOpen(true);
+      return;
+    }
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setReminderOpen(true);
+        return;
+      }
+    }
+    setReminders((prev) => ({ ...prev, enabled: true }));
+    setReminderOpen(true);
+  };
+
+  const handleTestPing = () => {
+    playStampThud(draft.soundMuted);
+    triggerHaptic(20);
+    if (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
+      new Notification('Stub · Test Ping', {
+        body: isEveningPhase
+          ? 'Evening check: did you actually do what you claimed?'
+          : 'Morning check: 3 claims, zero excuses.',
+      });
+    }
+  };
+
   if (!profile.onboarded) {
     return (
       <WelcomeScreen
@@ -348,18 +503,28 @@ export default function App() {
     <div className="app-shell flex min-w-0 flex-col overflow-x-clip">
       <SplashOverlay visible={showSplash} />
 
-      {/* Compact Top Bar */}
       <header
-        className="sticky top-0 z-30 border-b px-3 py-2.5 sm:px-6"
+        className="stub-glass-surface sticky top-0 z-30 border-b px-3 py-2.5 sm:px-6"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
         }}
       >
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
-          <span className="shrink-0 text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
-            Stub
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="receipt-font shrink-0 text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
+              Stub
+            </span>
+            <span
+              className="receipt-font hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase sm:inline-flex"
+              style={{
+                borderColor: 'var(--stub-accent)',
+                color: 'var(--stub-accent)',
+              }}
+            >
+              {mood.tag}
+            </span>
+          </div>
 
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <PWAInstallButton />
@@ -382,6 +547,27 @@ export default function App() {
 
             <button
               type="button"
+              onClick={handleEnableReminders}
+              aria-label="Daily reminder settings"
+              title="Morning & evening pings"
+              className="stub-press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
+              style={{
+                borderColor: reminders.enabled
+                  ? 'var(--stub-accent)'
+                  : 'var(--stub-ui-border)',
+                backgroundColor: reminders.enabled
+                  ? 'var(--stub-ui-surface-alt)'
+                  : 'transparent',
+                color: reminders.enabled
+                  ? 'var(--stub-accent)'
+                  : 'var(--stub-ui-text)',
+              }}
+            >
+              <Bell className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={toggleSound}
               aria-label={draft.soundMuted ? 'Unmute sounds' : 'Mute sounds'}
               aria-pressed={draft.soundMuted}
@@ -390,7 +576,7 @@ export default function App() {
                   ? 'Sound muted — click to unmute'
                   : 'Sound on — click to mute'
               }
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 sm:h-10 sm:w-10"
+              className="stub-press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
               style={{
                 borderColor: draft.soundMuted
                   ? 'var(--stub-accent)'
@@ -412,8 +598,11 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-transform active:scale-95 sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
+              onClick={() => {
+                playTapClick(draft.soundMuted);
+                setDrawerOpen(true);
+              }}
+              className="stub-press inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 borderColor: 'var(--stub-ui-border)',
                 color: 'var(--stub-ui-text)',
@@ -431,8 +620,11 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setCustomizeOpen(true)}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-transform active:scale-95 sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
+              onClick={() => {
+                playTapClick(draft.soundMuted);
+                setCustomizeOpen(true);
+              }}
+              className="stub-press inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
@@ -445,10 +637,69 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-7">
+        {/* Playful register strip */}
+        <div
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs"
+          style={{
+            backgroundColor: 'var(--stub-ui-surface)',
+            borderColor: 'var(--stub-ui-border)',
+          }}
+        >
+          <div className="flex items-center gap-2">
+            {isEveningPhase ? (
+              <Moon
+                className="h-3.5 w-3.5"
+                style={{ color: 'var(--stub-accent)' }}
+              />
+            ) : (
+              <Sun
+                className="h-3.5 w-3.5"
+                style={{ color: 'var(--stub-accent)' }}
+              />
+            )}
+            <span className="font-semibold">{mood.line}</span>
+            <span
+              className="receipt-font hidden sm:inline"
+              style={{ color: 'var(--stub-ui-muted)' }}
+            >
+              · #{nextSerial}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {draft.torn && carryOverCount > 0 && (
+              <button
+                type="button"
+                onClick={() => handleStartNewStub(true)}
+                className="stub-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold"
+                style={{
+                  backgroundColor: 'var(--stub-accent)',
+                  color: '#FFFFFF',
+                }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                Roll {carryOverCount} missed over
+              </button>
+            )}
+            {!draft.printed && draft.claims.length > 0 && (
+              <button
+                type="button"
+                onClick={handlePrintStub}
+                className="stub-press inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold"
+                style={{
+                  backgroundColor: 'var(--stub-ui-surface-alt)',
+                  color: 'var(--stub-ui-text)',
+                }}
+              >
+                <Sparkles className="h-3 w-3" />
+                Print Stub
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Left Column: Daily Ledger */}
           <div
             className={`min-w-0 lg:col-span-6 ${
               draft.printed ? 'hidden lg:block' : 'block'
@@ -470,11 +721,10 @@ export default function App() {
               onAddSideQuest={handleAddSideQuest}
               onRemoveSideQuest={handleRemoveSideQuest}
               onPrintStub={handlePrintStub}
-              onStartNewStub={handleStartNewStub}
+              onStartNewStub={() => handleStartNewStub(false)}
             />
           </div>
 
-          {/* Right Column: Live Preview (Desktop) / Printed Receipt (Mobile & Desktop) */}
           <div
             className={`min-w-0 lg:col-span-6 ${
               draft.printed ? 'block' : 'hidden lg:block'
@@ -487,7 +737,7 @@ export default function App() {
                   onClick={() =>
                     setDraft((prev) => ({ ...prev, printed: false }))
                   }
-                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold"
+                  className="stub-press inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold"
                   style={{ color: 'var(--stub-ui-text)' }}
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -497,7 +747,7 @@ export default function App() {
                   className="text-xs font-medium"
                   style={{ color: 'var(--stub-ui-muted)' }}
                 >
-                  Stamp &amp; tear to save
+                  Stamp &amp; rip to archive
                 </span>
               </div>
             )}
@@ -514,12 +764,119 @@ export default function App() {
               onTearComplete={handleTearComplete}
               onExportPng={handleExportPng}
               onCopyText={handleCopyText}
-              onStartNewStub={handleStartNewStub}
+              onStartNewStub={() => handleStartNewStub(false)}
               copied={copiedId === currentStub.id}
             />
           </div>
         </div>
       </main>
+
+      {reminderOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setReminderOpen(false)}
+        >
+          <div
+            className="stub-glass-surface w-full max-w-sm rounded-2xl border p-5"
+            style={{
+              backgroundColor: 'var(--stub-ui-surface)',
+              borderColor: 'var(--stub-ui-border)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="receipt-font text-sm font-bold uppercase">
+              Shift Pings
+            </h2>
+            <p
+              className="mt-1 text-xs"
+              style={{ color: 'var(--stub-ui-muted)' }}
+            >
+              Opening call in the morning, reality check at night. (Browsers
+              only fire these when Stub is active—mirror them on your phone
+              clock for lock-screen alarms.)
+            </p>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <label className="flex items-center justify-between">
+                <span>Opening Call</span>
+                <input
+                  type="time"
+                  value={reminders.morningTime}
+                  onChange={(e) =>
+                    setReminders((prev) => ({
+                      ...prev,
+                      morningTime: e.target.value,
+                    }))
+                  }
+                  className="rounded-lg border px-2.5 py-1.5 font-mono"
+                  style={{
+                    backgroundColor: 'var(--stub-ui-surface-alt)',
+                    borderColor: 'var(--stub-ui-border)',
+                  }}
+                />
+              </label>
+
+              <label className="flex items-center justify-between">
+                <span>Last Call</span>
+                <input
+                  type="time"
+                  value={reminders.eveningTime}
+                  onChange={(e) =>
+                    setReminders((prev) => ({
+                      ...prev,
+                      eveningTime: e.target.value,
+                    }))
+                  }
+                  className="rounded-lg border px-2.5 py-1.5 font-mono"
+                  style={{
+                    backgroundColor: 'var(--stub-ui-surface-alt)',
+                    borderColor: 'var(--stub-ui-border)',
+                  }}
+                />
+              </label>
+
+              <label className="flex items-center justify-between pt-1">
+                <span>Arm pings</span>
+                <input
+                  type="checkbox"
+                  checked={reminders.enabled}
+                  onChange={(e) =>
+                    setReminders((prev) => ({
+                      ...prev,
+                      enabled: e.target.checked,
+                    }))
+                  }
+                />
+              </label>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleTestPing}
+                className="stub-press rounded-lg border px-3 py-2 text-xs font-semibold"
+                style={{
+                  borderColor: 'var(--stub-ui-border)',
+                  color: 'var(--stub-ui-text)',
+                }}
+              >
+                Test Ping
+              </button>
+              <button
+                type="button"
+                onClick={() => setReminderOpen(false)}
+                className="stub-press rounded-lg px-3.5 py-2 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--stub-accent)',
+                  color: '#FFFFFF',
+                }}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CustomizeDrawer
         open={customizeOpen}
