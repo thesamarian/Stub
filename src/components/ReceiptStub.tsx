@@ -73,7 +73,6 @@ export function ReceiptStub({
 
   const tiltEnabled = theme.tiltEnabled ?? true;
 
-  // Scroll-linked sheen so even basic scrolling on any phone shifts light across the stub
   useEffect(() => {
     if (!tiltEnabled) {
       setScrollSheenY(null);
@@ -139,7 +138,6 @@ export function ReceiptStub({
 
   const handleCardPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!tiltEnabled || dragging) return;
-    // Ignore direct clicks on form controls/buttons so inputs stay snappy
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag === 'INPUT' || tag === 'BUTTON') return;
     updateCardTiltFromPoint(e.clientX, e.clientY);
@@ -147,7 +145,6 @@ export function ReceiptStub({
 
   const handleCardPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!tiltEnabled || dragging) return;
-    // Works for both desktop hover and mobile finger drag across the receipt
     if (e.pointerType === 'mouse' || e.buttons > 0 || tilt.active) {
       updateCardTiltFromPoint(e.clientX, e.clientY);
     }
@@ -271,10 +268,20 @@ export function ReceiptStub({
     }
   })();
 
-  const detachedOffset = isTorn ? 18 : tearProgress * 14;
+  const verdictLine = (() => {
+    const doneCount = stub.claims.filter((c) => c.status === 'done').length;
+    const total = stub.claims.length;
+    if (total === 0 && stub.sideQuests.length === 0) return 'Blank tape. Zero alibis.';
+    if (total > 0 && doneCount === total) return 'Called the shot. Collected in full.';
+    if (stub.sideQuests.length > doneCount) return 'Off-script side quest run.';
+    if (doneCount === 0) return 'Rough pass. Roll the leftovers.';
+    return 'Partial hit. Reality still counts.';
+  })();
+
+  const detachedOffset = isTorn ? 22 : tearProgress * 18;
   const detachedRotate = isTorn
-    ? -1.3
-    : tearProgress * -1.8 * directionRef.current;
+    ? -1.6
+    : tearProgress * -2.6 * directionRef.current;
 
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
 
@@ -293,9 +300,9 @@ export function ReceiptStub({
         onPointerUp={handleCardPointerUpOrLeave}
         onPointerCancel={handleCardPointerUpOrLeave}
         onPointerLeave={handleCardPointerUpOrLeave}
-        className={`relative mx-auto w-full max-w-[400px] select-none ${
+        className={`receipt-card-elevated relative mx-auto w-full max-w-[400px] select-none ${
           isPrinted && !isPreview ? 'animate-stub-print' : ''
-        }`}
+        } ${isTorn ? 'animate-stub-tear' : ''}`}
         style={{
           touchAction: 'pan-y',
           transform: tiltEnabled
@@ -308,7 +315,6 @@ export function ReceiptStub({
           ...wearStyle,
         }}
       >
-        {/* Universal Touch, Hover & Scroll Light Sheen */}
         {showSheen && (
           <div
             className="pointer-events-none absolute inset-0 z-20 rounded-lg transition-opacity duration-200"
@@ -320,7 +326,6 @@ export function ReceiptStub({
 
         {renderTopEdge()}
 
-        {/* Upper Receipt Body */}
         <div
           className={`receipt-font relative px-5 pt-4 pb-5 shadow-xl ${glassClass} ${
             theme.grain ? 'paper-grain' : ''
@@ -330,7 +335,6 @@ export function ReceiptStub({
             color: 'var(--stub-ink)',
           }}
         >
-          {/* Receipt Header */}
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xl font-bold tracking-tight">STUB</span>
             <span
@@ -352,7 +356,6 @@ export function ReceiptStub({
             style={{ borderColor: 'var(--stub-paper-border)' }}
           />
 
-          {/* Claims Section */}
           <div>
             <p
               className="text-[11px] font-bold tracking-wider"
@@ -371,11 +374,15 @@ export function ReceiptStub({
               </p>
             ) : (
               <ul className="mt-2 space-y-2.5">
-                {stub.claims.map((c) => {
+                {stub.claims.map((c, idx) => {
                   const isDone = c.status === 'done';
                   const isMissed = c.status === 'missed';
                   return (
-                    <li key={c.id} className="flex items-start gap-2.5 text-sm">
+                    <li
+                      key={c.id}
+                      className="animate-item-in flex items-start gap-2.5 text-sm"
+                      style={{ animationDelay: `${idx * 45}ms` }}
+                    >
                       <span
                         className="mt-0.5 shrink-0 text-[11px] font-bold tracking-wider"
                         style={{
@@ -388,8 +395,8 @@ export function ReceiptStub({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p
-                          className={`leading-snug ${
-                            isMissed ? 'line-through opacity-60' : ''
+                          className={`stub-strike leading-snug ${
+                            isMissed ? 'stub-strike-active opacity-60' : ''
                           }`}
                         >
                           {c.text}
@@ -410,18 +417,21 @@ export function ReceiptStub({
             )}
           </div>
 
-          {/* Unplanned / Side Quests */}
           {stub.sideQuests.length > 0 && (
             <div className="mt-4">
               <p
                 className="text-[11px] font-bold tracking-wider"
                 style={{ color: 'var(--stub-ink-muted)' }}
               >
-                UNPLANNED / SIDE QUESTS
+                *SIDE QUESTS*
               </p>
               <ul className="mt-2 space-y-1.5">
-                {stub.sideQuests.map((q) => (
-                  <li key={q.id} className="flex items-start gap-2 text-xs">
+                {stub.sideQuests.map((q, idx) => (
+                  <li
+                    key={q.id}
+                    className="animate-item-in flex items-start gap-2 text-xs"
+                    style={{ animationDelay: `${idx * 35}ms` }}
+                  >
                     <span
                       className="font-bold"
                       style={{ color: 'var(--stub-accent)' }}
@@ -435,7 +445,6 @@ export function ReceiptStub({
             </div>
           )}
 
-          {/* Stamp Selector + Custom Stamp Input (active when printed and not yet torn) */}
           {isPrinted && !isTorn && !isPreview && onSelectStamp && (
             <div
               className="mt-4 border-t pt-3"
@@ -460,7 +469,7 @@ export function ReceiptStub({
                         triggerTapSheenPulse(e.clientX, e.clientY);
                         onSelectStamp(option);
                       }}
-                      className="min-h-[36px] rounded border px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap transition-transform active:scale-95"
+                      className="stub-press min-h-[36px] rounded border px-2.5 py-1 text-[11px] font-bold tracking-wider whitespace-nowrap"
                       style={{
                         borderColor: active
                           ? 'var(--stub-accent)'
@@ -497,7 +506,7 @@ export function ReceiptStub({
                 <button
                   type="submit"
                   disabled={!customStampInput.trim()}
-                  className="min-h-[38px] rounded px-3 text-[11px] font-bold uppercase whitespace-nowrap disabled:opacity-40"
+                  className="stub-press min-h-[38px] rounded px-3 text-[11px] font-bold uppercase whitespace-nowrap disabled:opacity-40"
                   style={{
                     backgroundColor: 'var(--stub-accent)',
                     color: '#FFFFFF',
@@ -510,7 +519,6 @@ export function ReceiptStub({
           )}
         </div>
 
-        {/* Perforation Tear Track */}
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
@@ -543,12 +551,15 @@ export function ReceiptStub({
 
           <div
             className="mx-4 w-full border-t-2 border-dashed"
-            style={{ borderColor: 'var(--stub-paper-border)' }}
+            style={{
+              borderColor:
+                tearProgress > 0.15 ? 'var(--stub-accent)' : 'var(--stub-paper-border)',
+            }}
           />
 
           {tearProgress > 0 && !isTorn && (
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 opacity-20"
+              className="pointer-events-none absolute inset-y-0 left-0 opacity-25"
               style={{
                 width: `${tearProgress * 100}%`,
                 backgroundColor: 'var(--stub-accent)',
@@ -574,7 +585,6 @@ export function ReceiptStub({
           )}
         </div>
 
-        {/* Detachable Tear-Off Bottom Stub */}
         <div
           className="transition-transform duration-200 ease-out"
           style={{
@@ -604,13 +614,12 @@ export function ReceiptStub({
                 </p>
               </div>
 
-              {/* Interactive Stamp */}
               <button
                 type="button"
                 key={stampAnimKey}
                 onPointerDown={handleStampBadgeTap}
                 title="Tap to thud stamp"
-                className="animate-stamp-thud shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase transition-transform active:scale-95"
+                className="animate-stamp-thud stub-press shrink-0 border-[3px] px-3 py-1.5 text-center text-xs font-bold tracking-widest uppercase"
                 style={{
                   borderColor: stampInkColor,
                   color: stampInkColor,
@@ -621,8 +630,14 @@ export function ReceiptStub({
               </button>
             </div>
 
-            {/* Editable Personal Note / Reflection */}
-            <div className="mt-3.5">
+            <p
+              className="mt-2.5 text-[10px] font-bold tracking-wider uppercase"
+              style={{ color: 'var(--stub-accent)' }}
+            >
+              {verdictLine}
+            </p>
+
+            <div className="mt-3">
               {isPrinted && !isTorn && !isPreview && onChangeNote ? (
                 <div>
                   <label
@@ -657,7 +672,6 @@ export function ReceiptStub({
         </div>
       </div>
 
-      {/* Accessible tap fallback for non-drag users */}
       {isPrinted && !isTorn && !isPreview && (
         <div className="mx-auto mt-3 flex max-w-[400px] justify-center">
           <button
@@ -667,7 +681,7 @@ export function ReceiptStub({
               triggerHaptic([30, 20, 45]);
               onTearComplete?.();
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium underline underline-offset-4 opacity-75 hover:opacity-100"
+            className="stub-press inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium underline underline-offset-4 opacity-75 hover:opacity-100"
             style={{ color: 'var(--stub-ui-text)' }}
           >
             <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
@@ -676,14 +690,13 @@ export function ReceiptStub({
         </div>
       )}
 
-      {/* Post-tear Action Bar */}
       {isTorn && (
         <div className="mx-auto mt-6 flex max-w-[400px] flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => onExportPng(stub)}
-              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform active:scale-95"
+              className="stub-press flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
@@ -696,7 +709,7 @@ export function ReceiptStub({
             <button
               type="button"
               onClick={() => onCopyText(stub)}
-              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-transform active:scale-95"
+              className="stub-press flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold"
               style={{
                 backgroundColor: 'var(--stub-ui-surface)',
                 borderColor: 'var(--stub-ui-border)',
@@ -721,7 +734,7 @@ export function ReceiptStub({
             <button
               type="button"
               onClick={onStartNewStub}
-              className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition-transform active:scale-95"
+              className="stub-press flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold"
               style={{
                 backgroundColor: 'var(--stub-ui-surface)',
                 borderColor: 'var(--stub-ui-border)',
