@@ -7,19 +7,26 @@
   --stub-ui-surface-alt: #222228;
   --stub-ui-text: #F5F4EF;
   --stub-ui-muted: #9E9DA4;
-  --stub-ui-border: rgba(255, 255, 255, 0.12);
+  --stub-ui-border: rgba(255, 255, 255, 0.10);
   --stub-paper: #F7F5EE;
   --stub-paper-solid: #F7F5EE;
   --stub-ink: #111113;
-  --stub-ink-muted: rgba(17, 17, 19, 0.62);
-  --stub-paper-border: rgba(17, 17, 19, 0.16);
+  --stub-ink-muted: rgba(17, 17, 19, 0.58);
+  --stub-paper-border: rgba(17, 17, 19, 0.14);
   --stub-accent: #D94E28;
   --stub-glass-blur: 0px;
   --stub-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --stub-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --stub-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --stub-shadow-paper: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --stub-shadow-ui: 0 8px 24px -6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-* {
+*,
+*::before,
+*::after {
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 
 html,
@@ -36,26 +43,51 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 280ms var(--stub-ease-spring), color 220ms var(--stub-ease-spring);
 }
 
 .app-shell {
   min-height: 100dvh;
   background: var(--stub-backdrop);
   color: var(--stub-ui-text);
-  transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 280ms var(--stub-ease-spring), color 220ms var(--stub-ease-spring);
 }
 
 .receipt-font {
   font-family: var(--stub-font-family);
 }
 
-/* Optional Liquid Glass surface (only active when user toggles it on) */
 .stub-glass-surface {
   backdrop-filter: blur(var(--stub-glass-blur));
   -webkit-backdrop-filter: blur(var(--stub-glass-blur));
+  box-shadow: var(--stub-shadow-ui);
+  transition:
+    background-color 260ms var(--stub-ease-spring),
+    border-color 260ms var(--stub-ease-spring),
+    box-shadow 260ms var(--stub-ease-spring);
 }
 
-/* Pure CSS serrated zig-zag edges */
+.receipt-card-elevated {
+  box-shadow: var(--stub-shadow-paper);
+  transition:
+    background-color 260ms var(--stub-ease-spring),
+    color 260ms var(--stub-ease-spring),
+    transform 240ms var(--stub-ease-spring);
+}
+
+.stub-press {
+  transition:
+    transform 140ms var(--stub-ease-bounce),
+    background-color 180ms var(--stub-ease-spring),
+    border-color 180ms var(--stub-ease-spring),
+    opacity 180ms ease;
+  will-change: transform;
+}
+
+.stub-press:active {
+  transform: scale(0.95);
+}
+
 .edge-serrated-top {
   height: 10px;
   width: 100%;
@@ -89,7 +121,6 @@ body {
   background-repeat: repeat-x;
 }
 
-/* Ultra-lightweight SVG data-URI paper grain */
 .paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   background-size: 120px 120px;
@@ -98,11 +129,11 @@ body {
 @keyframes stub-print-slide {
   0% {
     opacity: 0;
-    transform: translate3d(0, -32px, 0) scaleY(0.92);
+    transform: translate3d(0, -36px, 0) scaleY(0.92);
   }
-  55% {
+  58% {
     opacity: 1;
-    transform: translate3d(0, 4px, 0) scaleY(1.01);
+    transform: translate3d(0, 5px, 0) scaleY(1.015);
   }
   100% {
     opacity: 1;
@@ -111,19 +142,54 @@ body {
 }
 
 .animate-stub-print {
-  animation: stub-print-slide 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: stub-print-slide 520ms var(--stub-ease-spring) forwards;
   transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+@keyframes stub-item-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-item-in {
+  animation: stub-item-in 320ms var(--stub-ease-spring) both;
+  will-change: transform, opacity;
+}
+
+@keyframes stub-tear-away {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, 10px, 0) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 160px, 0) rotate(6deg) scale(0.94);
+  }
+}
+
+.animate-stub-tear {
+  animation: stub-tear-away 440ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
   will-change: transform, opacity;
 }
 
 @keyframes stamp-thud {
   0% {
     opacity: 0;
-    transform: scale(1.55) rotate(-13deg);
+    transform: scale(1.65) rotate(-14deg);
   }
-  70% {
+  65% {
     opacity: 1;
-    transform: scale(0.94) rotate(-5deg);
+    transform: scale(0.92) rotate(-4.5deg);
   }
   100% {
     opacity: 0.96;
@@ -132,8 +198,31 @@ body {
 }
 
 .animate-stamp-thud {
-  animation: stamp-thud 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: stamp-thud 240ms var(--stub-ease-bounce) forwards;
   will-change: transform, opacity;
+}
+
+.stub-strike {
+  position: relative;
+  display: inline-block;
+}
+
+.stub-strike::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.65;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--stub-ease-spring);
+}
+
+.stub-strike-active::after {
+  transform: scaleX(1);
 }
 
 @keyframes splash-fade {
@@ -149,15 +238,21 @@ body {
 }
 
 .animate-splash-fade {
-  animation: splash-fade 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: splash-fade 500ms var(--stub-ease-spring) forwards;
   will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-stub-print,
+  .animate-item-in,
+  .animate-stub-tear,
   .animate-stamp-thud,
   .animate-splash-fade {
     animation: none;
+  }
+  .stub-press,
+  .stub-strike::after {
+    transition: none;
   }
 }
 
