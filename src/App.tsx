@@ -285,7 +285,7 @@ export default function App() {
       claims: draft.claims,
       sideQuests: draft.sideQuests,
       honestyRate,
-      stamp: activeStamp,
+      stamp: activeStamp, 
       note:
         activeNote.trim() ||
         defaultPersonalNote(
@@ -516,17 +516,16 @@ export default function App() {
   return (
     <div className="app-shell flex min-w-0 flex-col overflow-x-clip">
       <SplashOverlay visible={showSplash} />
-
-      <header
-        className="stub-glass-surface sticky top-0 z-30 border-b px-3 py-2.5 sm:px-6"
+<header
+        className="stub-glass-surface sticky top-0 z-30 border-b px-2.5 py-2 sm:px-6 sm:py-2.5"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
         }}
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="receipt-font shrink-0 text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <span className="receipt-font shrink-0 text-sm font-bold tracking-tight whitespace-nowrap sm:text-lg">
               Stub
             </span>
             <span
@@ -540,7 +539,7 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
             <PWAInstallButton />
 
             {soundNotice && (
@@ -564,7 +563,7 @@ export default function App() {
               onClick={handleEnableReminders}
               aria-label="Daily reminder settings"
               title="Morning & evening pings"
-              className="stub-press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
+              className="stub-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
               style={{
                 borderColor: reminders.enabled
                   ? 'var(--stub-accent)'
@@ -577,7 +576,7 @@ export default function App() {
                   : 'var(--stub-ui-text)',
               }}
             >
-              <Bell className="h-4 w-4" />
+              <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
 
             <button
@@ -590,7 +589,7 @@ export default function App() {
                   ? 'Sound muted — click to unmute'
                   : 'Sound on — click to mute'
               }
-              className="stub-press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
+              className="stub-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:h-10 sm:w-10"
               style={{
                 borderColor: draft.soundMuted
                   ? 'var(--stub-accent)'
@@ -604,9 +603,9 @@ export default function App() {
               }}
             >
               {draft.soundMuted ? (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               ) : (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               )}
             </button>
 
@@ -616,14 +615,15 @@ export default function App() {
                 playTapClick(draft.soundMuted);
                 setDrawerOpen(true);
               }}
-              className="stub-press inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
+              aria-label={`Drawer (${stubs.length})`}
+              className="stub-press inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold whitespace-nowrap sm:h-10 sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 borderColor: 'var(--stub-ui-border)',
                 color: 'var(--stub-ui-text)',
               }}
             >
               <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Drawer</span>
+              <span className="hidden xs:inline sm:inline">Drawer</span>
               <span
                 className="font-mono tabular-nums"
                 style={{ color: 'var(--stub-ui-muted)' }}
@@ -638,7 +638,7 @@ export default function App() {
                 playTapClick(draft.soundMuted);
                 setCustomizeOpen(true);
               }}
-              className="stub-press inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:min-h-[40px] sm:gap-1.5 sm:px-3 sm:text-xs"
+              className="stub-press inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap sm:h-10 sm:gap-1.5 sm:px-3 sm:text-xs"
               style={{
                 backgroundColor: 'var(--stub-accent)',
                 color: '#FFFFFF',
