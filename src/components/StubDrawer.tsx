@@ -45,7 +45,7 @@ export function StubDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px] transition-opacity duration-300"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
@@ -58,14 +58,13 @@ export function StubDrawer({
       }}
     >
       <div
-        className="drawer-scroll overscroll-contain flex h-full w-full max-w-md flex-col overflow-y-auto border-l shadow-2xl"
+        className="drawer-scroll stub-glass-surface overscroll-contain flex h-full w-full max-w-md flex-col overflow-y-auto border-l shadow-2xl"
         style={{
           backgroundColor: 'var(--stub-ui-surface)',
           borderColor: 'var(--stub-ui-border)',
           color: 'var(--stub-ui-text)',
         }}
       >
-        {/* Header */}
         <div
           className="sticky top-0 z-10 border-b px-5 py-4"
           style={{
@@ -80,7 +79,7 @@ export function StubDrawer({
                   type="button"
                   onClick={() => setSelectedId(null)}
                   aria-label="Back to stub drawer list"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                  className="stub-press flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
                   style={{ borderColor: 'var(--stub-ui-border)' }}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -91,7 +90,7 @@ export function StubDrawer({
                   {selectedStub ? `Stub ${selectedStub.serial}` : 'Stub Drawer'}
                 </h2>
                 <p
-                  className="truncate text-xs font-mono tabular-nums"
+                  className="truncate font-mono text-xs tabular-nums"
                   style={{ color: 'var(--stub-ui-muted)' }}
                 >
                   {totalStubs} {totalStubs === 1 ? 'stub' : 'stubs'} saved ·{' '}
@@ -105,7 +104,7 @@ export function StubDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmingClear(true)}
-                  className="min-h-[38px] rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-100 opacity-80 active:scale-95"
+                  className="stub-press min-h-[38px] rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap opacity-80 hover:opacity-100"
                   style={{
                     borderColor: 'var(--stub-ui-border)',
                     color: 'var(--stub-ui-muted)',
@@ -123,7 +122,7 @@ export function StubDrawer({
                   onClose();
                 }}
                 aria-label="Close stub drawer"
-                className="flex h-11 w-11 items-center justify-center rounded-xl border transition-transform active:scale-95"
+                className="stub-press flex h-11 w-11 items-center justify-center rounded-xl border"
                 style={{
                   borderColor: 'var(--stub-ui-border)',
                   color: 'var(--stub-ui-text)',
@@ -136,7 +135,7 @@ export function StubDrawer({
 
           {confirmingClear && !selectedStub && totalStubs > 0 && (
             <div
-              className="mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
+              className="animate-item-in mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
               style={{
                 backgroundColor: 'var(--stub-ui-surface-alt)',
                 borderColor: 'var(--stub-ui-border)',
@@ -149,7 +148,7 @@ export function StubDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmingClear(false)}
-                  className="min-h-[36px] rounded-lg border px-2.5 text-xs font-medium"
+                  className="stub-press min-h-[36px] rounded-lg border px-2.5 text-xs font-medium"
                   style={{
                     borderColor: 'var(--stub-ui-border)',
                     color: 'var(--stub-ui-muted)',
@@ -163,7 +162,7 @@ export function StubDrawer({
                     onClearAll();
                     setConfirmingClear(false);
                   }}
-                  className="min-h-[36px] rounded-lg px-3 text-xs font-semibold"
+                  className="stub-press min-h-[36px] rounded-lg px-3 text-xs font-semibold"
                   style={{
                     backgroundColor: 'var(--stub-accent)',
                     color: '#FFFFFF',
@@ -176,10 +175,9 @@ export function StubDrawer({
           )}
         </div>
 
-        {/* Content */}
         <div className="flex-1 p-5">
           {selectedStub ? (
-            <div className="space-y-4">
+            <div className="animate-item-in space-y-4">
               <ReceiptStub
                 stub={selectedStub}
                 theme={currentTheme}
@@ -197,7 +195,7 @@ export function StubDrawer({
                   onDeleteStub(selectedStub.id);
                   setSelectedId(null);
                 }}
-                className="mx-auto flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium opacity-70 hover:opacity-100"
+                className="stub-press mx-auto flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium opacity-70 hover:opacity-100"
                 style={{ color: 'var(--stub-ui-muted)' }}
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -205,7 +203,7 @@ export function StubDrawer({
               </button>
             </div>
           ) : stubs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="animate-item-in flex flex-col items-center justify-center py-16 text-center">
               <Archive
                 className="h-8 w-8 opacity-40"
                 style={{ color: 'var(--stub-ui-muted)' }}
@@ -224,12 +222,16 @@ export function StubDrawer({
             </div>
           ) : (
             <ul className="space-y-2.5">
-              {stubs.map((item) => (
-                <li key={item.id}>
+              {stubs.map((item, idx) => (
+                <li
+                  key={item.id}
+                  className="animate-item-in"
+                  style={{ animationDelay: `${idx * 45}ms` }}
+                >
                   <button
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-transform active:scale-[0.98]"
+                    className="stub-press flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors duration-300"
                     style={{
                       backgroundColor: 'var(--stub-ui-surface-alt)',
                       borderColor: 'var(--stub-ui-border)',
@@ -237,7 +239,7 @@ export function StubDrawer({
                   >
                     <div className="min-w-0 flex-1">
                       <div
-                        className="flex items-center gap-2 text-xs font-mono tabular-nums"
+                        className="flex items-center gap-2 font-mono text-xs tabular-nums"
                         style={{ color: 'var(--stub-ui-muted)' }}
                       >
                         <span>{item.serial}</span>
@@ -256,7 +258,7 @@ export function StubDrawer({
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span className="text-xl font-bold font-mono tabular-nums">
+                      <span className="font-mono text-xl font-bold tabular-nums">
                         {item.honestyRate}%
                       </span>
                     </div>
@@ -269,4 +271,4 @@ export function StubDrawer({
       </div>
     </div>
   );
-}
+}{
