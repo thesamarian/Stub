@@ -278,10 +278,8 @@ export function ReceiptStub({
     return 'Partial hit. Reality still counts.';
   })();
 
-  const detachedOffset = isTorn ? 22 : tearProgress * 18;
-  const detachedRotate = isTorn
-    ? -1.6
-    : tearProgress * -2.6 * directionRef.current;
+  const detachedOffset = isTorn ? 10 : tearProgress * 14;
+  const detachedRotate = isTorn ? 0 : tearProgress * -1.8 * directionRef.current;
 
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
 
@@ -292,7 +290,7 @@ export function ReceiptStub({
     tilt.active || pulseSheen ? tilt.gy : (scrollSheenY ?? 50);
 
   return (
-    <div className="w-full" style={{ perspective: '1000px' }}>
+    <div className="w-full overflow-x-clip" style={{ perspective: '1000px' }}>
       <div
         ref={cardRef}
         onPointerDown={handleCardPointerDown}
@@ -301,13 +299,14 @@ export function ReceiptStub({
         onPointerCancel={handleCardPointerUpOrLeave}
         onPointerLeave={handleCardPointerUpOrLeave}
         className={`receipt-card-elevated relative mx-auto w-full max-w-[400px] select-none ${
-          isPrinted && !isPreview ? 'animate-stub-print' : ''
-        } ${isTorn ? 'animate-stub-tear' : ''}`}
+          isPrinted && !isPreview && !isTorn ? 'animate-stub-print' : ''
+        }`}
         style={{
           touchAction: 'pan-y',
-          transform: tiltEnabled
-            ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
-            : undefined,
+          transform:
+            tiltEnabled && !isTorn
+              ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
+              : undefined,
           transition: tilt.active
             ? 'transform 80ms ease-out'
             : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
