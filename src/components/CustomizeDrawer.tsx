@@ -192,7 +192,7 @@ export function CustomizeDrawer({
             >
               Vibe Presets
             </h3>
-            <div className="mt-2.5 grid grid-cols-1 gap-2">
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
               {vibeList.map((preset, idx) => {
                 const active =
                   theme.mode === 'preset' && theme.vibe === preset.id;
@@ -205,7 +205,7 @@ export function CustomizeDrawer({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectVibe(preset.id)}
-                    className="animate-item-in stub-press flex min-h-[54px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-300"
+                    className="animate-item-in stub-press flex min-h-[54px] items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-left transition-colors duration-300"
                     style={{
                       animationDelay: `${idx * 35}ms`,
                       backgroundColor: active
@@ -216,7 +216,7 @@ export function CustomizeDrawer({
                         : 'var(--stub-ui-border)',
                     }}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
                       <span
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
                         style={{
@@ -232,15 +232,9 @@ export function CustomizeDrawer({
                           }}
                         />
                       </span>
-                      <div>
-                        <p className="text-sm font-semibold">{preset.name}</p>
-                        <p
-                          className="text-xs"
-                          style={{ color: 'var(--stub-ui-muted)' }}
-                        >
-                          {preset.subtitle}
-                        </p>
-                      </div>
+                      <p className="min-w-0 text-xs font-semibold leading-tight">
+                        {preset.name}
+                      </p>
                     </div>
                     {active && (
                       <Check
@@ -603,7 +597,11 @@ export function CustomizeDrawer({
                     className="stub-press flex h-10 w-10 items-center justify-center rounded-lg border-2"
                     style={{
                       backgroundColor: swatch.color,
-                      borderColor: active ? '#FFFFFF' : 'transparent',
+                      borderColor: active
+                        ? 'var(--stub-ui-text)'
+                        : swatch.color === '#18181B'
+                          ? 'var(--stub-ui-muted)'
+                          : 'transparent',
                     }}
                   >
                     {active && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
