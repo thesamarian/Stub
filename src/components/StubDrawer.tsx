@@ -90,7 +90,7 @@ export function StubDrawer({
                   {selectedStub ? `Stub ${selectedStub.serial}` : 'Stub Drawer'}
                 </h2>
                 <p
-                  className="truncate font-mono text-xs tabular-nums"
+                  className="font-mono text-xs tabular-nums"
                   style={{ color: 'var(--stub-ui-muted)' }}
                 >
                   {totalStubs} {totalStubs === 1 ? 'stub' : 'stubs'} saved ·{' '}
@@ -253,7 +253,8 @@ export function StubDrawer({
                         className="mt-0.5 text-xs font-medium"
                         style={{ color: 'var(--stub-accent)' }}
                       >
-                        {item.stamp} · {item.claims.length} claims ·{' '}
+                        {item.stamp} · {item.claims.length}{' '}
+                        {item.claims.length === 1 ? 'claim' : 'claims'} ·{' '}
                         {item.sideQuests.length} unplanned
                       </p>
                     </div>
