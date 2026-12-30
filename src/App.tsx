@@ -158,7 +158,7 @@ export default function App() {
   const [todayISO, setTodayISO] = useState<string>(() => getTodayISO());
   const lastDayRef = useRef<string>(todayISO);
  
-
+  // Notice the date changing while the app stays open or returns from background.
   useEffect(() => {
     const checkDay = () => {
       const today = getTodayISO();
@@ -311,19 +311,21 @@ export default function App() {
       sideQuests: draft.sideQuests,
       honestyRate,
       stamp: activeStamp, 
-      note:
-        activeNote.trim() ||
-        defaultPersonalNote(
-          honestyRate,
-          draft.sideQuests.length,
-          draft.claims.length
-        ),
+      note: draft.printed
+        ? activeNote
+        : activeNote.trim() ||
+          defaultPersonalNote(
+            honestyRate,
+            draft.sideQuests.length,
+            draft.claims.length
+          ),
       themeSnapshot: theme,
       tornAt: Date.now(),
     };
   }, [
     draft.torn,
     draft.tornStub,
+    draft.printed,
     draft.dateISO,
     displayDate,
     nextSerial,
@@ -449,6 +451,13 @@ export default function App() {
     const finalized: SavedStub = {
       ...currentStub,
       id: makeId(),
+      note:
+        currentStub.note.trim() ||
+        defaultPersonalNote(
+          honestyRate,
+          draft.sideQuests.length,
+          draft.claims.length
+        ),
       tornAt: Date.now(),
     };
     setStubs((prev) => [finalized, ...prev]);
