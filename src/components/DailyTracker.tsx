@@ -1,4 +1,4 @@
-imporuaefuwet { Check, Lock, Plus, Printer, RotateCcw, Unlock, X } from 'lucide-react';
+import { Check, Lock, Plus, Printer, RotateCcw, Unlock, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MISS_REASON_PRESETS } from '../constants/themes';
 import type { ClaimItem, SideQuest } from '../types';
