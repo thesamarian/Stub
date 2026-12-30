@@ -158,7 +158,7 @@ export default function App() {
   const [todayISO, setTodayISO] = useState<string>(() => getTodayISO());
   const lastDayRef = useRef<string>(todayISO);
  
-  // Notice the date changing while the app stays open or returns from background.
+
   useEffect(() => {
     const checkDay = () => {
       const today = getTodayISO();
