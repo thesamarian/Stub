@@ -38,6 +38,11 @@ export function createEmptyDraft(soundMuted = false): DayDraft {
   };
 }
 
+/** A day that has claims or side quests but was never torn off. */
+export function hasUnfinishedWork(draft: DayDraft): boolean {
+  return !draft.torn && (draft.claims.length > 0 || draft.sideQuests.length > 0);
+}
+
 export function loadProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -69,16 +74,18 @@ export function loadDraft(): DayDraft {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return createEmptyDraft();
     const parsed = JSON.parse(raw) as DayDraft;
-    if (parsed.dateISO !== today) {
-      return createEmptyDraft(Boolean(parsed.soundMuted));
-    }
-    return {
+    const restored: DayDraft = {
       ...createEmptyDraft(),
       ...parsed,
       claims: Array.isArray(parsed.claims) ? parsed.claims : [],
       sideQuests: Array.isArray(parsed.sideQuests) ? parsed.sideQuests : [],
       tornStub: parsed.tornStub ?? null,
     };
+    // An older day is only dropped once there is nothing left to lose.
+    if (restored.dateISO !== today && !hasUnfinishedWork(restored)) {
+      return createEmptyDraft(Boolean(parsed.soundMuted));
+    }
+    return restored;
   } catch {
     return createEmptyDraft();
   }
