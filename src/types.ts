@@ -3,8 +3,8 @@ export type ClaimStatus = 'pending' | 'done' | 'missed';
 export type MissReasonPreset =
   | 'Low energy'
   | 'Ran out of time'
-  | 'Shifted priorities'
-  | 'Overestimated';
+  | 'Not for me'
+  | 'Tired !';
 
 export interface ClaimItem {
   id: string;
@@ -40,6 +40,13 @@ export type StampInkMode = 'accent' | 'auto' | 'red' | 'black';
 export type PaperWear = 'fresh' | 'faded' | 'aged';
 
 export type PresetStamp =
+  | 'DID IT !'
+  | 'COMPLETED'
+  | 'HALF DONE AT LEAST'
+  | 'MISSED'
+  | 'STRAIGHT UP BS TODAY';
+
+export type SuggestedStamp =
   | 'VERIFIED'
   | 'COMPLETE'
   | 'PARTIAL'
