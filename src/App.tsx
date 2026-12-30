@@ -41,6 +41,8 @@ import { exportStubPng, formatStubText } from './utils/exportStub';
 import {
   createEmptyDraft,
   formatDisplayDate,
+  getTodayISO,
+  hasUnfinishedWork,
   loadDraft,
   loadProfile,
   loadStubDrawer,
@@ -100,7 +102,7 @@ function getReceiptMood(
     return { tag: 'Woah', line: 'Put a stamp and rip your Stub' };
   }
   if (draft.locked) {
-    return { tag: 'Locked It', line: 'Locked. Lets see what would happen' };
+    return { tag: 'Locked It', line: 'Locked. Let’s see what happens' };
   }
   if (isEveningPhase) {
     return { tag: 'Closing Time', line: 'See before light goes out !!' };
@@ -151,6 +153,29 @@ export default function App() {
       60_000
     );
     return () => window.clearInterval(id);
+  }, []);
+
+  const [todayISO, setTodayISO] = useState<string>(() => getTodayISO());
+  const lastDayRef = useRef<string>(todayISO);
+
+  // Notice the date changing while the app stays open or returns from background.
+  useEffect(() => {
+    const checkDay = () => {
+      const today = getTodayISO();
+      if (today === lastDayRef.current) return;
+      lastDayRef.current = today;
+      setTodayISO(today);
+      tearLockRef.current = false;
+      setDraft((prev) =>
+        hasUnfinishedWork(prev) ? prev : createEmptyDraft(prev.soundMuted)
+      );
+    };
+    const id = window.setInterval(checkDay, 30_000);
+    document.addEventListener('visibilitychange', checkDay);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', checkDay);
+    };
   }, []);
 
   useEffect(() => {
@@ -453,6 +478,15 @@ export default function App() {
     });
   };
 
+  const isOverdue = draft.dateISO !== todayISO && hasUnfinishedWork(draft);
+
+  const handleDiscardOldDay = () => {
+    if (!window.confirm(`Discard the unfinished stub from ${displayDate}?`)) {
+      return;
+    }
+    handleStartNewStub(false);
+  };
+
   const handleExportPng = (stubToExport: SavedStub) => {
     playTapClick(draft.soundMuted);
     exportStubPng(stubToExport, theme);
@@ -652,6 +686,29 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-7">
+        {isOverdue && (
+          <div
+            role="status"
+            className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs"
+            style={{
+              backgroundColor: 'var(--stub-ui-surface)',
+              borderColor: 'var(--stub-accent)',
+            }}
+          >
+            <span className="font-semibold">
+              {displayDate} is still open. Tear it to start today.
+            </span>
+            <button
+              type="button"
+              onClick={handleDiscardOldDay}
+              className="stub-press min-h-[36px] rounded-md px-2 text-[11px] font-semibold underline"
+              style={{ color: 'var(--stub-ui-muted)' }}
+            >
+              Discard
+            </button>
+          </div>
+        )}
+
         <div
           className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs"
           style={{
