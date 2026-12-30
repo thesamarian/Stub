@@ -2,7 +2,7 @@ import { Archive, ArrowLeft, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { SavedStub, ThemeConfig } from '../types';
 import { ReceiptStub } from './ReceiptStub';
-
+ 
 interface StubDrawerProps {
   open: boolean;
   stubs: SavedStub[];
@@ -15,7 +15,7 @@ interface StubDrawerProps {
   onCopyText: (stub: SavedStub) => void;
   copiedStubId: string | null;
 }
-
+ 
 export function StubDrawer({
   open,
   stubs,
@@ -30,9 +30,12 @@ export function StubDrawer({
 }: StubDrawerProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
-
+  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(
+    null
+  );
+ 
   if (!open) return null;
-
+ 
   const totalStubs = stubs.length;
   const avgCompletion =
     totalStubs === 0
@@ -40,9 +43,9 @@ export function StubDrawer({
       : Math.round(
           stubs.reduce((acc, s) => acc + s.honestyRate, 0) / totalStubs
         );
-
+ 
   const selectedStub = stubs.find((s) => s.id === selectedId) ?? null;
-
+ 
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px] transition-opacity duration-300"
@@ -53,6 +56,7 @@ export function StubDrawer({
         if (e.target === e.currentTarget) {
           setSelectedId(null);
           setConfirmingClear(false);
+          setConfirmingRemoveId(null);
           onClose();
         }
       }}
@@ -77,7 +81,10 @@ export function StubDrawer({
               {selectedStub && (
                 <button
                   type="button"
-                  onClick={() => setSelectedId(null)}
+                  onClick={() => {
+                    setSelectedId(null);
+                    setConfirmingRemoveId(null);
+                  }}
                   aria-label="Back to stub drawer list"
                   className="stub-press flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
                   style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -98,7 +105,7 @@ export function StubDrawer({
                 </p>
               </div>
             </div>
-
+ 
             <div className="flex shrink-0 items-center gap-1.5">
               {!selectedStub && totalStubs > 0 && !confirmingClear && (
                 <button
@@ -113,12 +120,13 @@ export function StubDrawer({
                   Clear All
                 </button>
               )}
-
+ 
               <button
                 type="button"
                 onClick={() => {
                   setSelectedId(null);
                   setConfirmingClear(false);
+                  setConfirmingRemoveId(null);
                   onClose();
                 }}
                 aria-label="Close stub drawer"
@@ -132,7 +140,7 @@ export function StubDrawer({
               </button>
             </div>
           </div>
-
+ 
           {confirmingClear && !selectedStub && totalStubs > 0 && (
             <div
               className="animate-item-in mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2"
@@ -174,7 +182,7 @@ export function StubDrawer({
             </div>
           )}
         </div>
-
+ 
         <div className="flex-1 p-5">
           {selectedStub ? (
             <div className="animate-item-in space-y-4">
@@ -189,18 +197,47 @@ export function StubDrawer({
                 onCopyText={onCopyText}
                 copied={copiedStubId === selectedStub.id}
               />
-              <button
-                type="button"
-                onClick={() => {
-                  onDeleteStub(selectedStub.id);
-                  setSelectedId(null);
-                }}
-                className="stub-press mx-auto flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium opacity-70 hover:opacity-100"
-                style={{ color: 'var(--stub-ui-muted)' }}
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Remove from drawer</span>
-              </button>
+              {confirmingRemoveId === selectedStub.id ? (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-xs font-medium">Remove this stub?</span>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingRemoveId(null)}
+                    className="stub-press min-h-[44px] rounded-lg border px-3 text-xs font-medium"
+                    style={{
+                      borderColor: 'var(--stub-ui-border)',
+                      color: 'var(--stub-ui-muted)',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDeleteStub(selectedStub.id);
+                      setConfirmingRemoveId(null);
+                      setSelectedId(null);
+                    }}
+                    className="stub-press min-h-[44px] rounded-lg px-3 text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'var(--stub-accent)',
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingRemoveId(selectedStub.id)}
+                  className="stub-press mx-auto flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium opacity-70 hover:opacity-100"
+                  style={{ color: 'var(--stub-ui-muted)' }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Remove from drawer</span>
+                </button>
+              )}
             </div>
           ) : stubs.length === 0 ? (
             <div className="animate-item-in flex flex-col items-center justify-center py-16 text-center">
@@ -238,22 +275,34 @@ export function StubDrawer({
                     }}
                   >
                     <div className="min-w-0 flex-1">
-                      <div
-                        className="flex items-center gap-2 font-mono text-xs tabular-nums"
+                      <p className="flex items-baseline gap-2">
+                        <span className="text-sm font-bold">
+                          {item.displayDate}
+                        </span>
+                        <span
+                          className="font-mono text-[11px] tabular-nums"
+                          style={{ color: 'var(--stub-ui-muted)' }}
+                        >
+                          {item.serial}
+                        </span>
+                      </p>
+                      <p
+                        className="mt-1 truncate text-xs"
                         style={{ color: 'var(--stub-ui-muted)' }}
                       >
-                        <span>{item.serial}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{item.displayDate}</span>
-                      </div>
-                      <p className="mt-1 truncate text-sm font-semibold">
                         {item.note}
                       </p>
                       <p
-                        className="mt-0.5 text-xs font-medium"
-                        style={{ color: 'var(--stub-accent)' }}
+                        className="mt-1.5 text-[11px] font-medium"
+                        style={{ color: 'var(--stub-ui-muted)' }}
                       >
-                        {item.stamp} · {item.claims.length}{' '}
+                        <span
+                          className="font-bold"
+                          style={{ color: 'var(--stub-accent)' }}
+                        >
+                          {item.stamp}
+                        </span>{' '}
+                        · {item.claims.length}{' '}
                         {item.claims.length === 1 ? 'claim' : 'claims'} ·{' '}
                         {item.sideQuests.length} unplanned
                       </p>
@@ -273,3 +322,4 @@ export function StubDrawer({
     </div>
   );
 }
+ 
