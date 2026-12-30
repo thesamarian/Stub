@@ -91,8 +91,8 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   lily: {
     id: 'lily',
-    name: 'Lily Pond',
-    subtitle: 'Soft petal cream & waterlily violet',
+    name: 'Lily',
+    subtitle: 'Fresh as a lily',
     backdropType: 'gradient',
     backdropSolid: '#E7EEF5',
     backdropGradA: '#E7EEF5',
@@ -104,7 +104,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   darkPurple: {
     id: 'darkPurple',
-    name: 'Dark Purple',
+    name: 'Amethyst',
     subtitle: 'Deep amethyst void & neon orchid',
     backdropType: 'gradient',
     backdropSolid: '#0D0816',
@@ -117,7 +117,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   monochrome: {
     id: 'monochrome',
-    name: 'Monochrome',
+    name: 'Monochrome [B/W]',
     subtitle: 'Pure stark contrast, zero distractions',
     backdropType: 'solid',
     backdropSolid: '#111111',
@@ -357,7 +357,18 @@ export function getVerdictLine(
   if (done === 0) return 'Rough pass. Roll the leftovers.';
   return 'Partial hit. Reality still counts.';
 }
-
+function getUiAccent(accentHex: string, bgHex: string): string {
+  const luminance = (hex: string): number => {
+    const { r, g, b } = hexToRgb(hex);
+    const [lr, lg, lb] = [r, g, b].map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+  };
+  const [hi, lo] = [luminance(accentHex), luminance(bgHex)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05) < 3 ? '#71717A' : accentHex;
+}
 export function applyThemeCssVars(theme: ThemeConfig): void {
   const fontObj = FONT_STYLES.find((f) => f.id === theme.font) ?? FONT_STYLES[0];
   const root = document.documentElement;
@@ -404,7 +415,8 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   root.style.setProperty('--stub-ink', theme.ink);
   root.style.setProperty('--stub-ink-muted', inkMuted);
   root.style.setProperty('--stub-paper-border', paperBorder);
-  root.style.setProperty('--stub-accent', theme.accent);
+  root.style.setProperty('--stub-accent', getUiAccent(theme.accent, baseBgHex));
+  root.style.setProperty('--stub-paper-accent', theme.accent);
   root.style.setProperty('--stub-stamp-ink', stampColor);
   root.style.setProperty('--stub-font-family', fontObj.stack);
 
