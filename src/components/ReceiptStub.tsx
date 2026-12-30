@@ -6,7 +6,11 @@ import {
   type FormEvent,
   type PointerEvent,
 } from 'react';
-import { STAMP_PRESETS } from '../constants/themes';
+import {
+  getVerdictLine,
+  resolveStampInk,
+  STAMP_PRESETS,
+} from '../constants/themes';
 import type { SavedStub, ThemeConfig } from '../types';
 import {
   playPaperRip,
@@ -242,19 +246,7 @@ export function ReceiptStub({
     );
   };
 
-  const stampInkColor = (() => {
-    switch (theme.stampInk) {
-      case 'auto':
-        return 'var(--stub-stamp-ink)';
-      case 'red':
-        return '#DC2626';
-      case 'black':
-        return '#111113';
-      case 'accent':
-      default:
-        return 'var(--stub-accent)';
-    }
-  })();
+  const stampInkColor = resolveStampInk(theme);
 
   const wearStyle = (() => {
     switch (theme.paperWear) {
@@ -268,15 +260,7 @@ export function ReceiptStub({
     }
   })();
 
-  const verdictLine = (() => {
-    const doneCount = stub.claims.filter((c) => c.status === 'done').length;
-    const total = stub.claims.length;
-    if (total === 0 && stub.sideQuests.length === 0) return 'Blank tape. Zero alibis.';
-    if (total > 0 && doneCount === total) return 'Called the shot. Collected in full.';
-    if (stub.sideQuests.length > doneCount) return 'Off-script side quest run.';
-    if (doneCount === 0) return 'Rough pass. Roll the leftovers.';
-    return 'Partial hit. Reality still counts.';
-  })();
+  const verdictLine = getVerdictLine(stub.claims, stub.sideQuests.length);
 
   const detachedOffset = isTorn ? 10 : tearProgress * 14;
   const detachedRotate = isTorn ? 0 : tearProgress * -1.8 * directionRef.current;
@@ -464,7 +448,7 @@ export function ReceiptStub({
                       type="button"
                       onClick={(e) => {
                         setStampAnimKey((k) => k + 1);
-                        playTapClick(soundMuted, active);
+                        playTapClick(soundMuted);
                         triggerTapSheenPulse(e.clientX, e.clientY);
                         onSelectStamp(option);
                       }}
