@@ -260,3 +260,6 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--stub-ui-border) transparent;
 }
+.receipt-card-elevated {
+  --stub-accent: var(--stub-paper-accent);
+}
