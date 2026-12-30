@@ -2,7 +2,7 @@ import { Check, Lock, Plus, Printer, RotateCcw, Unlock, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MISS_REASON_PRESETS } from '../constants/themes';
 import type { ClaimItem, SideQuest } from '../types';
-
+ 
 interface DailyTrackerProps {
   displayDate: string;
   locked: boolean;
@@ -21,7 +21,7 @@ interface DailyTrackerProps {
   onPrintStub: () => void;
   onStartNewStub: () => void;
 }
-
+ 
 export function DailyTracker({
   displayDate,
   locked,
@@ -44,7 +44,7 @@ export function DailyTracker({
   const [questInput, setQuestInput] = useState('');
   const [missTargetId, setMissTargetId] = useState<string | null>(null);
   const [customMissInput, setCustomMissInput] = useState('');
-
+ 
   const handleClaimSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = claimInput.trim();
@@ -52,7 +52,7 @@ export function DailyTracker({
     onAddClaim(trimmed);
     setClaimInput('');
   };
-
+ 
   const handleQuestSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = questInput.trim();
@@ -60,7 +60,7 @@ export function DailyTracker({
     onAddSideQuest(trimmed);
     setQuestInput('');
   };
-
+ 
   const handleCustomMissSubmit = (e: FormEvent, claimId: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -70,10 +70,10 @@ export function DailyTracker({
     setCustomMissInput('');
     setMissTargetId(null);
   };
-
+ 
   const doneCount = claims.filter((c) => c.status === 'done').length;
   const missedCount = claims.filter((c) => c.status === 'missed').length;
-
+ 
   return (
     <section
       aria-label="Today's Ledger"
@@ -99,7 +99,7 @@ export function DailyTracker({
                 : 'Reality Check'}
           </h1>
         </div>
-
+ 
         {locked && !printed && !torn && (
           <button
             type="button"
@@ -114,7 +114,7 @@ export function DailyTracker({
             <span>Edit</span>
           </button>
         )}
-
+ 
         {torn && (
           <button
             type="button"
@@ -131,7 +131,7 @@ export function DailyTracker({
           </button>
         )}
       </div>
-
+ 
       {!locked && (
         <div className="space-y-3">
           <form onSubmit={handleClaimSubmit} className="flex gap-2">
@@ -168,15 +168,8 @@ export function DailyTracker({
               <span className="hidden sm:inline">Add</span>
             </button>
           </form>
-
-          {claims.length === 0 ? (
-            <p
-              className="py-3 text-sm"
-              style={{ color: 'var(--stub-ui-muted)' }}
-            >
-              Lock up to 3 clear commitments for today.
-            </p>
-          ) : (
+ 
+          {claims.length > 0 && (
             <ul
               className="divide-y"
               style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -214,7 +207,7 @@ export function DailyTracker({
               ))}
             </ul>
           )}
-
+ 
           {claims.length > 0 && (
             <button
               type="button"
@@ -233,7 +226,7 @@ export function DailyTracker({
           )}
         </div>
       )}
-
+ 
       {locked && (
         <div className="space-y-4">
           <div
@@ -245,13 +238,13 @@ export function DailyTracker({
               {doneCount} done · {missedCount} missed
             </span>
           </div>
-
+ 
           <ul className="space-y-2.5">
             {claims.map((claim, idx) => {
               const isDone = claim.status === 'done';
               const isMissed = claim.status === 'missed';
               const showReasonPicker = missTargetId === claim.id;
-
+ 
               return (
                 <li
                   key={claim.id}
@@ -319,7 +312,7 @@ export function DailyTracker({
                         )}
                       </div>
                     </button>
-
+ 
                     {!torn && (
                       <button
                         type="button"
@@ -349,7 +342,7 @@ export function DailyTracker({
                       </button>
                     )}
                   </div>
-
+ 
                   {showReasonPicker && !torn && (
                     <div
                       className="animate-item-in space-y-2 border-t p-2.5"
@@ -386,7 +379,7 @@ export function DailyTracker({
                           );
                         })}
                       </div>
-
+ 
                       <form
                         onSubmit={(e) => handleCustomMissSubmit(e, claim.id)}
                         className="flex gap-1.5"
@@ -423,7 +416,7 @@ export function DailyTracker({
               );
             })}
           </ul>
-
+ 
           <div
             className="border-t pt-4"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -439,7 +432,7 @@ export function DailyTracker({
                 {sideQuests.length} logged
               </span>
             </div>
-
+ 
             {!torn && (
               <form onSubmit={handleQuestSubmit} className="mt-2.5 flex gap-2">
                 <input
@@ -449,7 +442,7 @@ export function DailyTracker({
                   maxLength={80}
                   placeholder="What did you actually do instead?"
                   aria-label="Log an unplanned activity"
-                  className="min-h-[44px] flex-1 rounded-xl border px-3.5 text-sm outline-none"
+                  className="min-w-0 min-h-[44px] flex-1 rounded-xl border px-3.5 text-sm outline-none"
                   style={{
                     backgroundColor: 'var(--stub-ui-surface-alt)',
                     borderColor: 'var(--stub-ui-border)',
@@ -472,7 +465,7 @@ export function DailyTracker({
                 </button>
               </form>
             )}
-
+ 
             {sideQuests.length > 0 && (
               <ul className="mt-2.5 space-y-1.5">
                 {sideQuests.map((quest, idx) => (
@@ -509,7 +502,7 @@ export function DailyTracker({
               </ul>
             )}
           </div>
-
+ 
           {!printed && !torn && (
             <button
               type="button"
@@ -529,3 +522,4 @@ export function DailyTracker({
     </section>
   );
 }
+ 
