@@ -4,6 +4,7 @@ import type {
   FontStyle,
   MissReasonPreset,
   PresetStamp,
+  SuggestedStamp,
   ThemeConfig,
   VibePresetId,
 } from '../types';
@@ -240,7 +241,7 @@ export const MISS_REASON_PRESETS: MissReasonPreset[] = [
 export const STAMP_PRESETS: PresetStamp[] = [
   'DID IT !',
   'COMPLETED',
-  'HALF DONE ATLEAST',
+  'HALF DONE AT LEAST',
   'MISSED',
   'STRAIGHT UP BS TODAY',
 ];
@@ -328,6 +329,35 @@ export function getStampContrastColor(
   return accentHex;
 }
 
+export function resolveStampInk(theme: ThemeConfig): string {
+  switch (theme.stampInk) {
+    case 'auto':
+      return getStampContrastColor(theme.paper, theme.accent);
+    case 'red':
+      return '#DC2626';
+    case 'black':
+      return '#111113';
+    default:
+      return theme.accent;
+  }
+}
+
+export function getVerdictLine(
+  claims: ClaimItem[],
+  sideQuestsCount: number
+): string {
+  const done = claims.filter((c) => c.status === 'done').length;
+  if (claims.length === 0 && sideQuestsCount === 0) {
+    return 'Blank tape. Zero alibis.';
+  }
+  if (claims.length > 0 && done === claims.length) {
+    return 'Called the shot. Collected in full.';
+  }
+  if (sideQuestsCount > done) return 'Off-script side quest run.';
+  if (done === 0) return 'Rough pass. Roll the leftovers.';
+  return 'Partial hit. Reality still counts.';
+}
+
 export function applyThemeCssVars(theme: ThemeConfig): void {
   const fontObj = FONT_STYLES.find((f) => f.id === theme.font) ?? FONT_STYLES[0];
   const root = document.documentElement;
@@ -399,7 +429,7 @@ export function suggestStamp(
   honestyRate: number,
   sideQuestsCount: number,
   claimsCount: number
-): PresetStamp {
+): SuggestedStamp {
   if (claimsCount === 0) return sideQuestsCount > 0 ? 'OFF-PLAN' : 'PARTIAL';
   if (honestyRate === 100) return 'COMPLETE';
   if (sideQuestsCount >= 2 && honestyRate < 60) return 'OFF-PLAN';
