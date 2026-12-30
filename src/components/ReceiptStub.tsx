@@ -56,7 +56,9 @@ export function ReceiptStub({
   const [stampAnimKey, setStampAnimKey] = useState(0);
   const [customStampInput, setCustomStampInput] = useState('');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  const [scrollSheenY, setScrollSheenY] = useState<number | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [pulseSheen, setPulseSheen] = useState(false);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -64,7 +66,6 @@ export function ReceiptStub({
   const startXRef = useRef<number>(0);
   const directionRef = useRef<1 | -1>(1);
   const lastFeedbackStepRef = useRef<number>(0);
-  const scrollTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -75,34 +76,14 @@ export function ReceiptStub({
     }
   }, [isPrinted, isTorn]);
 
-  const tiltEnabled = theme.tiltEnabled ?? true;
-
   useEffect(() => {
-    if (!tiltEnabled) {
-      setScrollSheenY(null);
-      return;
-    }
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
-    const handleScroll = () => {
-      if (!cardRef.current) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const centerRatio = (rect.top + rect.height / 2) / vh;
-      const clamped = Math.max(0, Math.min(1, centerRatio));
-      setScrollSheenY(Math.round(clamped * 100));
-
-      if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = window.setTimeout(() => {
-        setScrollSheenY(null);
-      }, 260);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
-    };
-  }, [tiltEnabled]);
+  const tiltEnabled = (theme.tiltEnabled ?? true) && !reducedMotion;
 
   useEffect(() => {
     return () => {
@@ -267,11 +248,9 @@ export function ReceiptStub({
 
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
 
-  const showSheen =
-    tiltEnabled && (tilt.active || pulseSheen || scrollSheenY !== null);
-  const sheenX = tilt.active || pulseSheen ? tilt.gx : 50;
-  const sheenY =
-    tilt.active || pulseSheen ? tilt.gy : (scrollSheenY ?? 50);
+  const showSheen = tiltEnabled && (tilt.active || pulseSheen);
+  const sheenX = tilt.gx;
+  const sheenY = tilt.gy;
 
   return (
     <div className="w-full overflow-x-clip" style={{ perspective: '1000px' }}>
@@ -614,7 +593,7 @@ export function ReceiptStub({
             </div>
 
             <p
-              className="mt-2.5 text-[10px] font-bold tracking-wider uppercase"
+              className="mt-2.5 text-[11px] font-bold tracking-wider uppercase"
               style={{ color: 'var(--stub-accent)' }}
             >
               {verdictLine}
@@ -625,7 +604,7 @@ export function ReceiptStub({
                 <div>
                   <label
                     htmlFor="stub-personal-note"
-                    className="block text-[10px] font-bold tracking-wider uppercase"
+                    className="block text-[11px] font-bold tracking-wider uppercase"
                     style={{ color: 'var(--stub-ink-muted)' }}
                   >
                     PERSONAL NOTE / REFLECTION
