@@ -1,4 +1,10 @@
-import { FONT_STYLES, hexToRgb, isLightColor } from '../constants/themes';
+import {
+  FONT_STYLES,
+  getVerdictLine,
+  hexToRgb,
+  isLightColor,
+  resolveStampInk,
+} from '../constants/themes';
 import type { SavedStub, ThemeConfig } from '../types';
 
 function wrapText(
@@ -113,7 +119,7 @@ export async function exportStubPng(
 
   mctx.font = `500 20px ${fontObj.stack}`;
   const noteLines = wrapText(mctx, stub.note, innerW);
-  contentHeight += 64 + 104 + noteLines.length * 28 + 70;
+  contentHeight += 64 + 104 + 30 + noteLines.length * 28 + 70;
 
   const paperTop = 64;
   const height = paperTop + contentHeight + 64;
@@ -125,6 +131,14 @@ export async function exportStubPng(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.scale(scale, scale);
+
+  // The paper is drawn on its own layer so wear only affects the receipt.
+  const paperLayer = document.createElement('canvas');
+  paperLayer.width = canvas.width;
+  paperLayer.height = canvas.height;
+  const paper = paperLayer.getContext('2d');
+  if (!paper) return;
+  paper.scale(scale, scale);
 
   // Backdrop (Solid or Angled 2-color Gradient)
   if (theme.backdropType === 'gradient') {
@@ -146,50 +160,51 @@ export async function exportStubPng(
   }
   ctx.fillRect(0, 0, width, height);
 
+  const stampInk = resolveStampInk(theme);
   const paperBottom = paperTop + contentHeight;
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.24)';
-  ctx.shadowBlur = 28;
-  ctx.shadowOffsetY = 12;
-  ctx.fillStyle = theme.glassEnabled
+  paper.save();
+  paper.shadowColor = 'rgba(0,0,0,0.24)';
+  paper.shadowBlur = 28;
+  paper.shadowOffsetY = 12;
+  paper.fillStyle = theme.glassEnabled
     ? `rgba(${pr}, ${pg}, ${pb}, ${theme.glassOpacity})`
     : theme.paper;
 
-  ctx.beginPath();
+  paper.beginPath();
   if (theme.edge === 'serrated') {
     const toothW = 18;
     const teeth = Math.floor(paperW / toothW);
     const actualToothW = paperW / teeth;
-    ctx.moveTo(paperX, paperTop + 10);
+    paper.moveTo(paperX, paperTop + 10);
     for (let i = 0; i < teeth; i++) {
-      ctx.lineTo(paperX + (i + 0.5) * actualToothW, paperTop);
-      ctx.lineTo(paperX + (i + 1) * actualToothW, paperTop + 10);
+      paper.lineTo(paperX + (i + 0.5) * actualToothW, paperTop);
+      paper.lineTo(paperX + (i + 1) * actualToothW, paperTop + 10);
     }
-    ctx.lineTo(paperX + paperW, paperBottom - 10);
+    paper.lineTo(paperX + paperW, paperBottom - 10);
     for (let i = teeth - 1; i >= 0; i--) {
-      ctx.lineTo(paperX + (i + 0.5) * actualToothW, paperBottom);
-      ctx.lineTo(paperX + i * actualToothW, paperBottom - 10);
+      paper.lineTo(paperX + (i + 0.5) * actualToothW, paperBottom);
+      paper.lineTo(paperX + i * actualToothW, paperBottom - 10);
     }
-    ctx.closePath();
+    paper.closePath();
   } else if (theme.edge === 'perforated') {
-    ctx.rect(paperX, paperTop, paperW, contentHeight);
+    paper.rect(paperX, paperTop, paperW, contentHeight);
   } else {
-    ctx.roundRect(paperX, paperTop, paperW, contentHeight, 8);
+    paper.roundRect(paperX, paperTop, paperW, contentHeight, 8);
   }
-  ctx.fill();
-  ctx.restore();
+  paper.fill();
+  paper.restore();
 
   if (theme.grain) {
-    ctx.save();
-    ctx.fillStyle = theme.ink;
-    ctx.globalAlpha = 0.03;
+    paper.save();
+    paper.fillStyle = theme.ink;
+    paper.globalAlpha = 0.03;
     for (let i = 0; i < 900; i++) {
       const gx = paperX + ((i * 97) % paperW);
       const gy = paperTop + 12 + ((i * 193) % (contentHeight - 24));
-      ctx.fillRect(gx, gy, 1.5, 1.5);
+      paper.fillRect(gx, gy, 1.5, 1.5);
     }
-    ctx.restore();
+    paper.restore();
   }
 
   const baseBgForNotch =
@@ -198,56 +213,56 @@ export async function exportStubPng(
       : theme.backdropSolid;
 
   if (theme.edge === 'perforated') {
-    ctx.save();
-    ctx.fillStyle = baseBgForNotch;
+    paper.save();
+    paper.fillStyle = baseBgForNotch;
     for (let x = paperX + 14; x < paperX + paperW - 8; x += 18) {
-      ctx.beginPath();
-      ctx.arc(x, paperTop, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x, paperBottom, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      paper.beginPath();
+      paper.arc(x, paperTop, 4.5, 0, Math.PI * 2);
+      paper.fill();
+      paper.beginPath();
+      paper.arc(x, paperBottom, 4.5, 0, Math.PI * 2);
+      paper.fill();
     }
-    ctx.restore();
+    paper.restore();
   }
 
   let y = paperTop + 56;
 
   // Header
-  ctx.fillStyle = theme.ink;
-  ctx.font = `700 34px ${fontObj.stack}`;
-  ctx.fillText('STUB', innerX, y);
+  paper.fillStyle = theme.ink;
+  paper.font = `700 34px ${fontObj.stack}`;
+  paper.fillText('STUB', innerX, y);
 
-  ctx.fillStyle = inkMuted;
-  ctx.font = `500 17px ${fontObj.stack}`;
+  paper.fillStyle = inkMuted;
+  paper.font = `500 17px ${fontObj.stack}`;
   const serialText = `${stub.serial} · ${stub.displayDate}`;
-  const serialW = ctx.measureText(serialText).width;
-  ctx.fillText(serialText, innerX + innerW - serialW, y - 4);
+  const serialW = paper.measureText(serialText).width;
+  paper.fillText(serialText, innerX + innerW - serialW, y - 4);
 
   y += 24;
-  ctx.fillStyle = inkMuted;
-  ctx.font = `600 15px ${fontObj.stack}`;
-  ctx.fillText(`ISSUED TO: ${stub.moniker.toUpperCase()}`, innerX, y);
+  paper.fillStyle = inkMuted;
+  paper.font = `600 15px ${fontObj.stack}`;
+  paper.fillText(`ISSUED TO: ${stub.moniker.toUpperCase()}`, innerX, y);
 
   y += 26;
-  ctx.strokeStyle = paperBorder;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(innerX, y);
-  ctx.lineTo(innerX + innerW, y);
-  ctx.stroke();
+  paper.strokeStyle = paperBorder;
+  paper.lineWidth = 1.5;
+  paper.beginPath();
+  paper.moveTo(innerX, y);
+  paper.lineTo(innerX + innerW, y);
+  paper.stroke();
 
   // Claims
   y += 38;
-  ctx.fillStyle = inkMuted;
-  ctx.font = `700 14px ${fontObj.stack}`;
-  ctx.fillText('CLAIMED FOR TODAY', innerX, y);
+  paper.fillStyle = inkMuted;
+  paper.font = `700 14px ${fontObj.stack}`;
+  paper.fillText('CLAIMED FOR TODAY', innerX, y);
 
   y += 32;
   if (stub.claims.length === 0) {
-    ctx.fillStyle = inkMuted;
-    ctx.font = `400 20px ${fontObj.stack}`;
-    ctx.fillText('No claims locked.', innerX, y);
+    paper.fillStyle = inkMuted;
+    paper.font = `400 20px ${fontObj.stack}`;
+    paper.fillText('No claims locked.', innerX, y);
     y += 38;
   } else {
     for (const claim of stub.claims) {
@@ -257,31 +272,31 @@ export async function exportStubPng(
           : claim.status === 'missed'
             ? '[MISSED]'
             : '[OPEN]';
-      ctx.fillStyle =
+      paper.fillStyle =
         claim.status === 'done' ? accent : inkMuted;
-      ctx.font = `700 13px ${fontObj.stack}`;
-      ctx.fillText(badge, innerX, y - 2);
+      paper.font = `700 13px ${fontObj.stack}`;
+      paper.fillText(badge, innerX, y - 2);
 
-      ctx.fillStyle = claim.status === 'missed' ? inkMuted : theme.ink;
-      ctx.font = `500 21px ${fontObj.stack}`;
-      const lines = wrapText(ctx, claim.text, innerW - 108);
+      paper.fillStyle = claim.status === 'missed' ? inkMuted : theme.ink;
+      paper.font = `500 21px ${fontObj.stack}`;
+      const lines = wrapText(paper, claim.text, innerW - 108);
       for (const line of lines) {
-        ctx.fillText(line, innerX + 96, y);
+        paper.fillText(line, innerX + 96, y);
         if (claim.status === 'missed') {
-          const lw = ctx.measureText(line).width;
-          ctx.strokeStyle = inkMuted;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(innerX + 96, y - 7);
-          ctx.lineTo(innerX + 96 + lw, y - 7);
-          ctx.stroke();
+          const lw = paper.measureText(line).width;
+          paper.strokeStyle = inkMuted;
+          paper.lineWidth = 1.5;
+          paper.beginPath();
+          paper.moveTo(innerX + 96, y - 7);
+          paper.lineTo(innerX + 96 + lw, y - 7);
+          paper.stroke();
         }
         y += 30;
       }
       if (claim.status === 'missed' && claim.missReason) {
-        ctx.fillStyle = accent;
-        ctx.font = `500 15px ${fontObj.stack}`;
-        ctx.fillText(`Reason: ${claim.missReason}`, innerX + 96, y - 4);
+        paper.fillStyle = accent;
+        paper.font = `500 15px ${fontObj.stack}`;
+        paper.fillText(`Reason: ${claim.missReason}`, innerX + 96, y - 4);
         y += 22;
       }
       y += 10;
@@ -290,20 +305,20 @@ export async function exportStubPng(
 
   if (stub.sideQuests.length > 0) {
     y += 12;
-    ctx.fillStyle = inkMuted;
-    ctx.font = `700 14px ${fontObj.stack}`;
-    ctx.fillText('UNPLANNED / SIDE QUESTS', innerX, y);
+    paper.fillStyle = inkMuted;
+    paper.font = `700 14px ${fontObj.stack}`;
+    paper.fillText('UNPLANNED / SIDE QUESTS', innerX, y);
     y += 30;
     for (const q of stub.sideQuests) {
-      ctx.fillStyle = accent;
-      ctx.font = `700 20px ${fontObj.stack}`;
-      ctx.fillText('+', innerX, y);
+      paper.fillStyle = accent;
+      paper.font = `700 20px ${fontObj.stack}`;
+      paper.fillText('+', innerX, y);
 
-      ctx.fillStyle = theme.ink;
-      ctx.font = `500 20px ${fontObj.stack}`;
-      const lines = wrapText(ctx, q.text, innerW - 36);
+      paper.fillStyle = theme.ink;
+      paper.font = `500 20px ${fontObj.stack}`;
+      const lines = wrapText(paper, q.text, innerW - 36);
       for (const line of lines) {
-        ctx.fillText(line, innerX + 28, y);
+        paper.fillText(line, innerX + 28, y);
         y += 28;
       }
       y += 8;
@@ -312,59 +327,80 @@ export async function exportStubPng(
 
   // Tear line
   y += 24;
-  ctx.save();
-  ctx.strokeStyle = paperBorder;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 8]);
-  ctx.beginPath();
-  ctx.moveTo(paperX + 12, y);
-  ctx.lineTo(paperX + paperW - 12, y);
-  ctx.stroke();
-  ctx.restore();
+  paper.save();
+  paper.strokeStyle = paperBorder;
+  paper.lineWidth = 2;
+  paper.setLineDash([8, 8]);
+  paper.beginPath();
+  paper.moveTo(paperX + 12, y);
+  paper.lineTo(paperX + paperW - 12, y);
+  paper.stroke();
+  paper.restore();
 
-  ctx.save();
-  ctx.fillStyle = baseBgForNotch;
-  ctx.beginPath();
-  ctx.arc(paperX, y, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(paperX + paperW, y, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  paper.save();
+  paper.fillStyle = baseBgForNotch;
+  paper.beginPath();
+  paper.arc(paperX, y, 10, 0, Math.PI * 2);
+  paper.fill();
+  paper.beginPath();
+  paper.arc(paperX + paperW, y, 10, 0, Math.PI * 2);
+  paper.fill();
+  paper.restore();
 
   // Completion rate + Stamp
   y += 58;
-  ctx.fillStyle = inkMuted;
-  ctx.font = `700 14px ${fontObj.stack}`;
-  ctx.fillText('COMPLETION', innerX, y);
+  paper.fillStyle = inkMuted;
+  paper.font = `700 14px ${fontObj.stack}`;
+  paper.fillText('COMPLETION', innerX, y);
 
   y += 46;
-  ctx.fillStyle = theme.ink;
-  ctx.font = `700 52px ${fontObj.stack}`;
-  ctx.fillText(`${stub.honestyRate}%`, innerX, y);
+  paper.fillStyle = theme.ink;
+  paper.font = `700 52px ${fontObj.stack}`;
+  paper.fillText(`${stub.honestyRate}%`, innerX, y);
 
-  ctx.save();
-  ctx.translate(innerX + innerW - 128, y - 22);
-  ctx.rotate(-0.08);
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 4;
-  ctx.font = `700 19px ${fontObj.stack}`;
-  const stampTextW = ctx.measureText(stub.stamp).width;
+  paper.save();
+  paper.translate(innerX + innerW - 128, y - 22);
+  paper.rotate(-0.08);
+  paper.strokeStyle = stampInk;
+  paper.lineWidth = 4;
+  paper.font = `700 19px ${fontObj.stack}`;
+  const stampTextW = paper.measureText(stub.stamp).width;
   const boxW = Math.max(146, stampTextW + 34);
-  ctx.strokeRect(-boxW / 2, -24, boxW, 48);
-  ctx.fillStyle = accent;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(stub.stamp, 0, 1);
-  ctx.restore();
+  paper.strokeRect(-boxW / 2, -24, boxW, 48);
+  paper.fillStyle = stampInk;
+  paper.textAlign = 'center';
+  paper.textBaseline = 'middle';
+  paper.fillText(stub.stamp, 0, 1);
+  paper.restore();
 
   y += 42;
-  ctx.fillStyle = theme.ink;
-  ctx.font = `500 19px ${fontObj.stack}`;
+  paper.fillStyle = accent;
+  paper.font = `700 14px ${fontObj.stack}`;
+  paper.fillText(
+    getVerdictLine(stub.claims, stub.sideQuests.length).toUpperCase(),
+    innerX,
+    y
+  );
+
+  y += 30;
+  paper.fillStyle = theme.ink;
+  paper.font = `500 19px ${fontObj.stack}`;
   for (const nLine of noteLines) {
-    ctx.fillText(nLine, innerX, y);
+    paper.fillText(nLine, innerX, y);
     y += 28;
   }
+
+  // Match the on-screen paper wear.
+  ctx.save();
+  if (theme.paperWear === 'faded') {
+    ctx.globalAlpha = 0.94;
+    ctx.filter = 'contrast(0.95) saturate(0.88)';
+  } else if (theme.paperWear === 'aged') {
+    ctx.globalAlpha = 0.96;
+    ctx.filter = 'sepia(0.18) contrast(0.97)';
+  }
+  ctx.drawImage(paperLayer, 0, 0, width, height);
+  ctx.restore();
 
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
