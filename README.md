@@ -15,7 +15,7 @@ It is a receipt-style daily log app for seeing what you claim/think about your d
 - **Stub v1.3.0 is out:** Ui changes, Notification support is available, cleaner serial numbers, and `Stub v1.3.apk` on GitHub Releases.
 
 <p align="center">
-  <img src="./[stub-v1-3-showcase.png]" alt="Stub v1.3.0 showcase poster" width="420" />
+  <img src="./stub-v1-3-showcase.png" alt="Stub v1.3.0 showcase poster" width="420" />
 </p>
 
 ## App Look
