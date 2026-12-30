@@ -8,7 +8,7 @@ import type {
   ThemeConfig,
   VibePresetId,
 } from '../types';
-
+ 
 export interface VibePreset {
   id: VibePresetId;
   name: string;
@@ -22,7 +22,7 @@ export interface VibePreset {
   ink: string;
   accent: string;
 }
-
+ 
 export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   classic: {
     id: 'classic',
@@ -91,8 +91,8 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   lily: {
     id: 'lily',
-    name: 'Lily',
-    subtitle: 'Fresh as a lily',
+    name: 'Lily Pond',
+    subtitle: 'Soft petal cream & waterlily violet',
     backdropType: 'gradient',
     backdropSolid: '#E7EEF5',
     backdropGradA: '#E7EEF5',
@@ -104,7 +104,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   darkPurple: {
     id: 'darkPurple',
-    name: 'Amethyst',
+    name: 'Dark Purple',
     subtitle: 'Deep amethyst void & neon orchid',
     backdropType: 'gradient',
     backdropSolid: '#0D0816',
@@ -117,7 +117,7 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
   },
   monochrome: {
     id: 'monochrome',
-    name: 'Monochrome [B/W]',
+    name: 'Monochrome',
     subtitle: 'Pure stark contrast, zero distractions',
     backdropType: 'solid',
     backdropSolid: '#111111',
@@ -194,13 +194,13 @@ export const VIBE_PRESETS: Record<VibePresetId, VibePreset> = {
     accent: '#38BDF8',
   },
 };
-
+ 
 export const EDGE_STYLES: { id: EdgeStyle; label: string }[] = [
   { id: 'serrated', label: 'Serrated Zig-Zag' },
   { id: 'perforated', label: 'Perforated' },
   { id: 'clean', label: 'Clean Straight' },
 ];
-
+ 
 export const FONT_STYLES: { id: FontStyle; label: string; stack: string }[] = [
   {
     id: 'mono',
@@ -218,7 +218,7 @@ export const FONT_STYLES: { id: FontStyle; label: string; stack: string }[] = [
     stack: "'Fraunces', Georgia, serif",
   },
 ];
-
+ 
 export const ACCENT_SWATCHES: { name: string; color: string }[] = [
   { name: 'Thermal Red', color: '#D94E28' },
   { name: 'Mint', color: '#34D399' },
@@ -230,14 +230,14 @@ export const ACCENT_SWATCHES: { name: string; color: string }[] = [
   { name: 'Pine', color: '#0F766E' },
   { name: 'Monochrome', color: '#18181B' },
 ];
-
+ 
 export const MISS_REASON_PRESETS: MissReasonPreset[] = [
   'Low energy',
   'Ran out of time',
   'Not for me',
   'Tired !',
 ];
-
+ 
 export const STAMP_PRESETS: PresetStamp[] = [
   'DID IT !',
   'COMPLETED',
@@ -245,7 +245,7 @@ export const STAMP_PRESETS: PresetStamp[] = [
   'MISSED',
   'STRAIGHT UP BS TODAY',
 ];
-
+ 
 export function themeFromPreset(
   vibeId: VibePresetId,
   overrides?: Partial<ThemeConfig>
@@ -270,9 +270,9 @@ export function themeFromPreset(
     grain: overrides?.grain ?? true,
   };
 }
-
+ 
 export const DEFAULT_THEME: ThemeConfig = themeFromPreset('classic');
-
+ 
 export function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const clean = hex.replace('#', '').trim();
   const full =
@@ -290,13 +290,13 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
     b: num & 255,
   };
 }
-
+ 
 export function isLightColor(hex: string): boolean {
   const { r, g, b } = hexToRgb(hex);
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return lum > 0.56;
 }
-
+ 
 export function shiftColor(hex: string, amount: number): string {
   const { r, g, b } = hexToRgb(hex);
   const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
@@ -305,21 +305,21 @@ export function shiftColor(hex: string, amount: number): string {
   const nb = clamp(b + amount);
   return `#${[nr, ng, nb].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 }
-
+ 
 export function computeBackdropCss(theme: ThemeConfig): string {
   if (theme.backdropType === 'gradient') {
     return `linear-gradient(${theme.backdropAngle}deg, ${theme.backdropGradA} 0%, ${theme.backdropGradB} 100%)`;
   }
   return theme.backdropSolid;
 }
-
+ 
 export function getStampContrastColor(
   paperHex: string,
   accentHex: string
 ): string {
   const lightPaper = isLightColor(paperHex);
   const lightAccent = isLightColor(accentHex);
-
+ 
   if (lightPaper && lightAccent) {
     return shiftColor(accentHex, -70);
   }
@@ -328,7 +328,7 @@ export function getStampContrastColor(
   }
   return accentHex;
 }
-
+ 
 export function resolveStampInk(theme: ThemeConfig): string {
   switch (theme.stampInk) {
     case 'auto':
@@ -341,7 +341,7 @@ export function resolveStampInk(theme: ThemeConfig): string {
       return theme.accent;
   }
 }
-
+ 
 export function getVerdictLine(
   claims: ClaimItem[],
   sideQuestsCount: number
@@ -357,6 +357,8 @@ export function getVerdictLine(
   if (done === 0) return 'Rough pass. Roll the leftovers.';
   return 'Partial hit. Reality still counts.';
 }
+ 
+/** Falls back to grey when the accent would vanish into the background. */
 function getUiAccent(accentHex: string, bgHex: string): string {
   const luminance = (hex: string): number => {
     const { r, g, b } = hexToRgb(hex);
@@ -369,15 +371,16 @@ function getUiAccent(accentHex: string, bgHex: string): string {
   const [hi, lo] = [luminance(accentHex), luminance(bgHex)].sort((a, b) => b - a);
   return (hi + 0.05) / (lo + 0.05) < 3 ? '#71717A' : accentHex;
 }
+ 
 export function applyThemeCssVars(theme: ThemeConfig): void {
   const fontObj = FONT_STYLES.find((f) => f.id === theme.font) ?? FONT_STYLES[0];
   const root = document.documentElement;
-
+ 
   const baseBgHex =
     theme.backdropType === 'gradient' ? theme.backdropGradA : theme.backdropSolid;
   const lightBg = isLightColor(baseBgHex);
   const lightPaper = isLightColor(theme.paper);
-
+ 
   const uiSurface = lightBg
     ? shiftColor('#FFFFFF', -3)
     : shiftColor(baseBgHex, 10);
@@ -389,10 +392,10 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   const uiBorder = lightBg
     ? 'rgba(24, 24, 27, 0.14)'
     : 'rgba(255, 255, 255, 0.13)';
-
+ 
   const { r: pr, g: pg, b: pb } = hexToRgb(theme.paper);
   const { r: ir, g: ig, b: ib } = hexToRgb(theme.ink);
-
+ 
   const paperSurface = theme.glassEnabled
     ? `rgba(${pr}, ${pg}, ${pb}, ${theme.glassOpacity})`
     : theme.paper;
@@ -401,7 +404,7 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
     ? `rgba(${ir}, ${ig}, ${ib}, 0.18)`
     : `rgba(${ir}, ${ig}, ${ib}, 0.22)`;
   const stampColor = getStampContrastColor(theme.paper, theme.accent);
-
+ 
   root.style.setProperty('--stub-backdrop', computeBackdropCss(theme));
   root.style.setProperty('--stub-backdrop-base', baseBgHex);
   root.style.setProperty('--stub-ui-surface', uiSurface);
@@ -409,7 +412,7 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   root.style.setProperty('--stub-ui-text', uiText);
   root.style.setProperty('--stub-ui-muted', uiMuted);
   root.style.setProperty('--stub-ui-border', uiBorder);
-
+ 
   root.style.setProperty('--stub-paper', paperSurface);
   root.style.setProperty('--stub-paper-solid', theme.paper);
   root.style.setProperty('--stub-ink', theme.ink);
@@ -419,24 +422,24 @@ export function applyThemeCssVars(theme: ThemeConfig): void {
   root.style.setProperty('--stub-paper-accent', theme.accent);
   root.style.setProperty('--stub-stamp-ink', stampColor);
   root.style.setProperty('--stub-font-family', fontObj.stack);
-
+ 
   root.style.setProperty(
     '--stub-glass-blur',
     theme.glassEnabled ? `${theme.glassBlur}px` : '0px'
   );
-
+ 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute('content', baseBgHex);
   }
 }
-
+ 
 export function computeHonestyRate(claims: ClaimItem[]): number {
   if (claims.length === 0) return 0;
   const completed = claims.filter((c) => c.status === 'done').length;
   return Math.round((completed / claims.length) * 100);
 }
-
+ 
 export function suggestStamp(
   honestyRate: number,
   sideQuestsCount: number,
@@ -449,7 +452,7 @@ export function suggestStamp(
   if (honestyRate >= 50) return 'PARTIAL';
   return sideQuestsCount > 0 ? 'OFF-PLAN' : 'UNFINISHED';
 }
-
+ 
 export function defaultPersonalNote(
   honestyRate: number,
   sideQuestsCount: number,
@@ -475,3 +478,4 @@ export function defaultPersonalNote(
   }
   return 'Unfinished day.';
 }
+ 
