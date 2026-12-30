@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+ 
 :root {
   --stub-backdrop: #0D0D0F;
   --stub-backdrop-base: #0D0D0F;
@@ -21,14 +21,14 @@
   --stub-shadow-paper: 0 24px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25);
   --stub-shadow-ui: 0 8px 24px -6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-
+ 
 *,
 *::before,
 *::after {
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
-
+ 
 html,
 body,
 #root {
@@ -36,7 +36,7 @@ body,
   margin: 0;
   padding: 0;
 }
-
+ 
 body {
   background: var(--stub-backdrop);
   color: var(--stub-ui-text);
@@ -45,18 +45,18 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background-color 280ms var(--stub-ease-spring), color 220ms var(--stub-ease-spring);
 }
-
+ 
 .app-shell {
   min-height: 100dvh;
   background: var(--stub-backdrop);
   color: var(--stub-ui-text);
   transition: background-color 280ms var(--stub-ease-spring), color 220ms var(--stub-ease-spring);
 }
-
+ 
 .receipt-font {
   font-family: var(--stub-font-family);
 }
-
+ 
 .stub-glass-surface {
   backdrop-filter: blur(var(--stub-glass-blur));
   -webkit-backdrop-filter: blur(var(--stub-glass-blur));
@@ -66,7 +66,7 @@ body {
     border-color 260ms var(--stub-ease-spring),
     box-shadow 260ms var(--stub-ease-spring);
 }
-
+ 
 .receipt-card-elevated {
   box-shadow: var(--stub-shadow-paper);
   transition:
@@ -74,7 +74,7 @@ body {
     color 260ms var(--stub-ease-spring),
     transform 240ms var(--stub-ease-spring);
 }
-
+ 
 .stub-press {
   transition:
     transform 140ms var(--stub-ease-bounce),
@@ -83,11 +83,11 @@ body {
     opacity 180ms ease;
   will-change: transform;
 }
-
+ 
 .stub-press:active {
   transform: scale(0.95);
 }
-
+ 
 .edge-serrated-top {
   height: 10px;
   width: 100%;
@@ -96,7 +96,7 @@ body {
     linear-gradient(135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
   transform: rotate(180deg);
 }
-
+ 
 .edge-serrated-bottom {
   height: 10px;
   width: 100%;
@@ -104,7 +104,7 @@ body {
     linear-gradient(-135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
     linear-gradient(135deg, var(--stub-paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
 }
-
+ 
 .edge-perforated-top {
   height: 8px;
   width: 100%;
@@ -112,7 +112,7 @@ body {
   background-size: 14px 8px;
   background-repeat: repeat-x;
 }
-
+ 
 .edge-perforated-bottom {
   height: 8px;
   width: 100%;
@@ -120,12 +120,12 @@ body {
   background-size: 14px 8px;
   background-repeat: repeat-x;
 }
-
+ 
 .paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   background-size: 120px 120px;
 }
-
+ 
 @keyframes stub-print-slide {
   0% {
     opacity: 0;
@@ -140,13 +140,13 @@ body {
     transform: translate3d(0, 0, 0) scaleY(1);
   }
 }
-
+ 
 .animate-stub-print {
   animation: stub-print-slide 520ms var(--stub-ease-spring) forwards;
   transform-origin: top center;
   will-change: transform, opacity;
 }
-
+ 
 @keyframes stub-item-in {
   0% {
     opacity: 0;
@@ -157,12 +157,12 @@ body {
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
-
+ 
 .animate-item-in {
   animation: stub-item-in 320ms var(--stub-ease-spring) both;
   will-change: transform, opacity;
 }
-
+ 
 @keyframes stub-tear-away {
   0% {
     opacity: 1;
@@ -176,12 +176,12 @@ body {
     transform: translate3d(0, 160px, 0) rotate(6deg) scale(0.94);
   }
 }
-
+ 
 .animate-stub-tear {
   animation: stub-tear-away 440ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
   will-change: transform, opacity;
 }
-
+ 
 @keyframes stamp-thud {
   0% {
     opacity: 0;
@@ -196,17 +196,17 @@ body {
     transform: scale(1) rotate(-6deg);
   }
 }
-
+ 
 .animate-stamp-thud {
   animation: stamp-thud 240ms var(--stub-ease-bounce) forwards;
   will-change: transform, opacity;
 }
-
+ 
 .stub-strike {
   position: relative;
   display: inline-block;
 }
-
+ 
 .stub-strike::after {
   content: "";
   position: absolute;
@@ -220,11 +220,11 @@ body {
   transform-origin: left center;
   transition: transform 280ms var(--stub-ease-spring);
 }
-
+ 
 .stub-strike-active::after {
   transform: scaleX(1);
 }
-
+ 
 @keyframes splash-fade {
   0% {
     opacity: 1;
@@ -236,12 +236,12 @@ body {
     opacity: 0;
   }
 }
-
+ 
 .animate-splash-fade {
   animation: splash-fade 500ms var(--stub-ease-spring) forwards;
   will-change: opacity;
 }
-
+ 
 @media (prefers-reduced-motion: reduce) {
   .animate-stub-print,
   .animate-item-in,
@@ -255,11 +255,13 @@ body {
     transition: none;
   }
 }
-
+ 
 .drawer-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--stub-ui-border) transparent;
 }
+ 
 .receipt-card-elevated {
   --stub-accent: var(--stub-paper-accent);
 }
+ 
