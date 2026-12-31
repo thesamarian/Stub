@@ -19,7 +19,7 @@ import {
   playTearDragTick,
   triggerHaptic,
 } from '../utils/audio';
-
+ 
 interface ReceiptStubProps {
   stub: SavedStub;
   theme: ThemeConfig;
@@ -29,13 +29,14 @@ interface ReceiptStubProps {
   soundMuted: boolean;
   onSelectStamp?: (stamp: string) => void;
   onChangeNote?: (note: string) => void;
-  onTearComplete?: () => void;
+  /** Returns false if the receipt could not be saved. */
+  onTearComplete?: () => boolean;
   onExportPng: (stub: SavedStub) => void;
   onCopyText: (stub: SavedStub) => void;
   onStartNewStub?: () => void;
   copied?: boolean;
 }
-
+ 
 export function ReceiptStub({
   stub,
   theme,
@@ -60,14 +61,14 @@ export function ReceiptStub({
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const [pulseSheen, setPulseSheen] = useState(false);
-
+ 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const startXRef = useRef<number>(0);
   const directionRef = useRef<1 | -1>(1);
   const lastFeedbackStepRef = useRef<number>(0);
   const pulseTimerRef = useRef<number | null>(null);
-
+ 
   useEffect(() => {
     if (!isPrinted && !isTorn) {
       setTearProgress(0);
@@ -75,22 +76,22 @@ export function ReceiptStub({
       lastFeedbackStepRef.current = 0;
     }
   }, [isPrinted, isTorn]);
-
+ 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(query.matches);
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
-
+ 
   const tiltEnabled = (theme.tiltEnabled ?? true) && !reducedMotion;
-
+ 
   useEffect(() => {
     return () => {
       if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
     };
   }, []);
-
+ 
   const updateCardTiltFromPoint = (clientX: number, clientY: number) => {
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -107,7 +108,7 @@ export function ReceiptStub({
       active: true,
     });
   };
-
+ 
   const triggerTapSheenPulse = (clientX?: number, clientY?: number) => {
     if (!tiltEnabled) return;
     if (typeof clientX === 'number' && typeof clientY === 'number') {
@@ -120,25 +121,25 @@ export function ReceiptStub({
       setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
     }, 340);
   };
-
+ 
   const handleCardPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!tiltEnabled || dragging) return;
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag === 'INPUT' || tag === 'BUTTON') return;
     updateCardTiltFromPoint(e.clientX, e.clientY);
   };
-
+ 
   const handleCardPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!tiltEnabled || dragging) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || tilt.active) {
       updateCardTiltFromPoint(e.clientX, e.clientY);
     }
   };
-
+ 
   const handleCardPointerUpOrLeave = () => {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   };
-
+ 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!isPrinted || isTorn || isPreview) return;
     const rect = trackRef.current?.getBoundingClientRect();
@@ -152,7 +153,7 @@ export function ReceiptStub({
     const relX = e.clientX - rect.left;
     directionRef.current = relX > rect.width * 0.55 ? -1 : 1;
   };
-
+ 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragging || !trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
@@ -160,23 +161,23 @@ export function ReceiptStub({
     const delta = (e.clientX - startXRef.current) * directionRef.current;
     const progress = Math.max(0, Math.min(1, delta / usableWidth));
     setTearProgress(progress);
-
+ 
     const step = Math.floor(progress * 8);
     if (step > lastFeedbackStepRef.current && progress < 0.82) {
       lastFeedbackStepRef.current = step;
       playTearDragTick(soundMuted, progress);
       triggerHaptic(8);
     }
-
+ 
     if (progress >= 0.82) {
       setDragging(false);
       setTearProgress(1);
       playPaperRip(soundMuted);
       triggerHaptic([30, 20, 45]);
-      onTearComplete?.();
+      if (onTearComplete?.() === false) setTearProgress(0);
     }
   };
-
+ 
   const handlePointerUp = () => {
     if (!dragging) return;
     setDragging(false);
@@ -185,7 +186,7 @@ export function ReceiptStub({
       lastFeedbackStepRef.current = 0;
     }
   };
-
+ 
   const handleCustomStampSubmit = (e: FormEvent) => {
     e.preventDefault();
     const cleaned = customStampInput.trim().toUpperCase().slice(0, 16);
@@ -197,14 +198,14 @@ export function ReceiptStub({
     onSelectStamp(cleaned);
     setCustomStampInput('');
   };
-
+ 
   const handleStampBadgeTap = (e: PointerEvent<HTMLButtonElement>) => {
     setStampAnimKey((k) => k + 1);
     playStampThud(soundMuted);
     triggerHaptic(14);
     triggerTapSheenPulse(e.clientX, e.clientY);
   };
-
+ 
   const renderTopEdge = () => {
     if (theme.edge === 'serrated') return <div className="edge-serrated-top" />;
     if (theme.edge === 'perforated') return <div className="edge-perforated-top" />;
@@ -215,7 +216,7 @@ export function ReceiptStub({
       />
     );
   };
-
+ 
   const renderBottomEdge = () => {
     if (theme.edge === 'serrated') return <div className="edge-serrated-bottom" />;
     if (theme.edge === 'perforated') return <div className="edge-perforated-bottom" />;
@@ -226,9 +227,9 @@ export function ReceiptStub({
       />
     );
   };
-
+ 
   const stampInkColor = resolveStampInk(theme);
-
+ 
   const wearStyle = (() => {
     switch (theme.paperWear) {
       case 'faded':
@@ -240,18 +241,18 @@ export function ReceiptStub({
         return undefined;
     }
   })();
-
+ 
   const verdictLine = getVerdictLine(stub.claims, stub.sideQuests.length);
-
+ 
   const detachedOffset = isTorn ? 10 : tearProgress * 14;
   const detachedRotate = isTorn ? 0 : tearProgress * -1.8 * directionRef.current;
-
+ 
   const glassClass = theme.glassEnabled ? 'stub-glass-surface' : '';
-
+ 
   const showSheen = tiltEnabled && (tilt.active || pulseSheen);
   const sheenX = tilt.gx;
   const sheenY = tilt.gy;
-
+ 
   return (
     <div className="w-full overflow-x-clip" style={{ perspective: '1000px' }}>
       <div
@@ -285,9 +286,9 @@ export function ReceiptStub({
             }}
           />
         )}
-
+ 
         {renderTopEdge()}
-
+ 
         <div
           className={`receipt-font relative px-5 pt-4 pb-5 shadow-xl ${glassClass} ${
             theme.grain ? 'paper-grain' : ''
@@ -312,12 +313,12 @@ export function ReceiptStub({
           >
             ISSUED TO: {stub.moniker}
           </p>
-
+ 
           <div
             className="my-3.5 border-b"
             style={{ borderColor: 'var(--stub-paper-border)' }}
           />
-
+ 
           <div>
             <p
               className="text-[11px] font-bold tracking-wider"
@@ -378,7 +379,7 @@ export function ReceiptStub({
               </ul>
             )}
           </div>
-
+ 
           {stub.sideQuests.length > 0 && (
             <div className="mt-4">
               <p
@@ -406,7 +407,7 @@ export function ReceiptStub({
               </ul>
             </div>
           )}
-
+ 
           {isPrinted && !isTorn && !isPreview && onSelectStamp && (
             <div
               className="mt-4 border-t pt-3"
@@ -447,7 +448,7 @@ export function ReceiptStub({
                   );
                 })}
               </div>
-
+ 
               <form
                 onSubmit={handleCustomStampSubmit}
                 className="mt-2 flex gap-1.5"
@@ -480,7 +481,7 @@ export function ReceiptStub({
             </div>
           )}
         </div>
-
+ 
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
@@ -510,7 +511,7 @@ export function ReceiptStub({
             className="pointer-events-none absolute -right-2.5 h-5 w-5 rounded-full"
             style={{ background: 'var(--stub-backdrop-base)' }}
           />
-
+ 
           <div
             className="mx-4 w-full border-t-2 border-dashed"
             style={{
@@ -518,7 +519,7 @@ export function ReceiptStub({
                 tearProgress > 0.15 ? 'var(--stub-accent)' : 'var(--stub-paper-border)',
             }}
           />
-
+ 
           {tearProgress > 0 && !isTorn && (
             <div
               className="pointer-events-none absolute inset-y-0 left-0 opacity-25"
@@ -528,7 +529,7 @@ export function ReceiptStub({
               }}
             />
           )}
-
+ 
           {isPrinted && !isTorn && !isPreview && (
             <div
               className="pointer-events-none absolute flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase"
@@ -546,7 +547,7 @@ export function ReceiptStub({
             </div>
           )}
         </div>
-
+ 
         <div
           className="transition-transform duration-200 ease-out"
           style={{
@@ -575,7 +576,7 @@ export function ReceiptStub({
                   {stub.honestyRate}%
                 </p>
               </div>
-
+ 
               <button
                 type="button"
                 key={stampAnimKey}
@@ -591,14 +592,14 @@ export function ReceiptStub({
                 {stub.stamp}
               </button>
             </div>
-
+ 
             <p
               className="mt-2.5 text-[11px] font-bold tracking-wider uppercase"
               style={{ color: 'var(--stub-accent)' }}
             >
               {verdictLine}
             </p>
-
+ 
             <div className="mt-3">
               {isPrinted && !isTorn && !isPreview && onChangeNote ? (
                 <div>
@@ -633,7 +634,7 @@ export function ReceiptStub({
           {renderBottomEdge()}
         </div>
       </div>
-
+ 
       {isPrinted && !isTorn && !isPreview && (
         <div className="mx-auto mt-3 flex max-w-[400px] justify-center">
           <button
@@ -651,7 +652,7 @@ export function ReceiptStub({
           </button>
         </div>
       )}
-
+ 
       {isTorn && (
         <div className="mx-auto mt-6 flex max-w-[400px] flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-2.5">
@@ -667,7 +668,7 @@ export function ReceiptStub({
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Save PNG</span>
             </button>
-
+ 
             <button
               type="button"
               onClick={() => onCopyText(stub)}
@@ -691,7 +692,7 @@ export function ReceiptStub({
               )}
             </button>
           </div>
-
+ 
           {onStartNewStub && (
             <button
               type="button"
@@ -712,3 +713,4 @@ export function ReceiptStub({
     </div>
   );
 }
+ 
