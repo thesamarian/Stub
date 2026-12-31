@@ -62,22 +62,6 @@ import {
   nextSerialNumber,
   saveDraft,
   saveProfile,
-  saveReminderPrefs,
-  saveStubDrawer,
-  saveTheme,
-} from './utils/storage';
- 
-function makeId(): string {
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-  ) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
- 
-function getReceiptMood(
   draft: DayDraft,
   isEveningPhase: boolean
 ): { tag: string; line: string } {
@@ -1055,7 +1039,5 @@ export default function App() {
     </div>
   );
 }
-
-
  
  
