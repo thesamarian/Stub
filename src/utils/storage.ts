@@ -340,3 +340,9 @@ export function saveStubDrawer(stubs: SavedStub[]): boolean {
 export function nextSerialNumber(existingCount: number): string {
   return `#${String(existingCount + 1).padStart(4, '0')}`;
 }
+export function makeId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `stub-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
