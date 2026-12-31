@@ -1054,7 +1054,8 @@ export default function App() {
       <OfflineIndicator />
     </div>
   );
-}/
+}
+
 
  
  
