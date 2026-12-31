@@ -10,12 +10,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackupPanel } from './components/BackupPanel';
 import { CustomizeDrawer } from './components/CustomizeDrawer';
 import { DailyTracker } from './components/DailyTracker';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReceiptStub } from './components/ReceiptStub';
+import { StorageAlerts } from './components/StorageAlerts';
 import { StubDrawer } from './components/StubDrawer';
 import { SplashOverlay, WelcomeScreen } from './components/WelcomeScreen';
 import {
@@ -27,6 +29,7 @@ import {
 import type {
   ClaimItem,
   DayDraft,
+  ReminderPrefs,
   SavedStub,
   ThemeConfig,
   UserProfile,
@@ -37,49 +40,32 @@ import {
   playTapClick,
   triggerHaptic,
 } from './utils/audio';
+import {
+  downloadBackup,
+  downloadPreservedData,
+  mergeStubs,
+  type ParsedBackup,
+} from './utils/backup';
 import { exportStubPng, formatStubText } from './utils/exportStub';
 import {
   createEmptyDraft,
   formatDisplayDate,
+  getStorageProblems,
   getTodayISO,
   hasUnfinishedWork,
+  listPreservedRecords,
   loadDraft,
   loadProfile,
+  loadReminderPrefs,
   loadStubDrawer,
   loadTheme,
   nextSerialNumber,
   saveDraft,
   saveProfile,
+  saveReminderPrefs,
   saveStubDrawer,
   saveTheme,
 } from './utils/storage';
- 
-const REMINDER_PREF_KEY = 'stub_daily_reminders_v1';
- 
-interface ReminderPrefs {
-  enabled: boolean;
-  morningTime: string;
-  eveningTime: string;
-  lastFiredSlot?: string;
-}
- 
-function loadReminderPrefs(): ReminderPrefs {
-  try {
-    const raw = localStorage.getItem(REMINDER_PREF_KEY);
-    if (!raw) {
-      return { enabled: false, morningTime: '08:30', eveningTime: '21:00' };
-    }
-    const parsed = JSON.parse(raw) as Partial<ReminderPrefs>;
-    return {
-      enabled: Boolean(parsed.enabled),
-      morningTime: parsed.morningTime || '08:30',
-      eveningTime: parsed.eveningTime || '21:00',
-      lastFiredSlot: parsed.lastFiredSlot,
-    };
-  } catch {
-    return { enabled: false, morningTime: '08:30', eveningTime: '21:00' };
-  }
-}
  
 function makeId(): string {
   if (
@@ -125,7 +111,11 @@ async function showStubNotification(title: string, body: string, tag?: string) {
     }
   } catch {}
   try {
-    new Notification(title, { body, tag });
+    const notification = new Notification(title, { body, tag });
+    notification.onclick = () => {
+      window.focus();
+      notification.close();
+    };
   } catch {}
 }
  
@@ -184,28 +174,41 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [showSplash]);
  
+  const [storageProblems] = useState(getStorageProblems);
+  const [failedSaves, setFailedSaves] = useState<ReadonlySet<string>>(new Set());
+  const loadedStubsRef = useRef(stubs);
+ 
+  const reportSave = useCallback((key: string, ok: boolean) => {
+    setFailedSaves((prev) => {
+      if (prev.has(key) !== ok) return prev;
+      const next = new Set(prev);
+      if (ok) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+ 
   useEffect(() => {
     applyThemeCssVars(theme);
-    saveTheme(theme);
-  }, [theme]);
+    reportSave('theme', saveTheme(theme));
+  }, [theme, reportSave]);
  
   useEffect(() => {
-    saveProfile(profile);
-  }, [profile]);
+    reportSave('profile', saveProfile(profile));
+  }, [profile, reportSave]);
  
   useEffect(() => {
-    saveDraft(draft);
-  }, [draft]);
+    reportSave('draft', saveDraft(draft));
+  }, [draft, reportSave]);
  
   useEffect(() => {
-    saveStubDrawer(stubs);
-  }, [stubs]);
+    if (stubs === loadedStubsRef.current) return;
+    reportSave('drawer', saveStubDrawer(stubs));
+  }, [stubs, reportSave]);
  
   useEffect(() => {
-    try {
-      localStorage.setItem(REMINDER_PREF_KEY, JSON.stringify(reminders));
-    } catch {}
-  }, [reminders]);
+    reportSave('reminders', saveReminderPrefs(reminders));
+  }, [reminders, reportSave]);
  
   useEffect(() => {
     if (!reminders.enabled) return;
@@ -441,12 +444,9 @@ export default function App() {
     setDraft((prev) => ({ ...prev, customNote: note }));
   };
  
-  const handleTearComplete = () => {
-    if (draft.torn || tearLockRef.current) return;
+  const handleTearComplete = (): boolean => {
+    if (draft.torn || tearLockRef.current) return true;
     tearLockRef.current = true;
- 
-    playPrinterSequence(draft.soundMuted);
-    triggerHaptic([25, 20, 35]);
  
     const finalized: SavedStub = {
       ...currentStub,
@@ -460,12 +460,23 @@ export default function App() {
         ),
       tornAt: Date.now(),
     };
-    setStubs((prev) => [finalized, ...prev]);
+    const nextStubs = [finalized, ...stubs];
+    const saved = saveStubDrawer(nextStubs);
+    reportSave('drawer', saved);
+    if (!saved) {
+      tearLockRef.current = false;
+      return false;
+    }
+ 
+    playPrinterSequence(draft.soundMuted);
+    triggerHaptic([25, 20, 35]);
+    setStubs(nextStubs);
     setDraft((prev) => ({
       ...prev,
       torn: true,
       tornStub: finalized,
     }));
+    return true;
   };
  
   const handleStartNewStub = (carryMissed = false) => {
@@ -509,6 +520,44 @@ export default function App() {
       setCopiedId(stubToCopy.id);
       setTimeout(() => setCopiedId(null), 1800);
     } catch {}
+  };
+ 
+  const handleDownloadBackup = () => {
+    downloadBackup({ stubs, draft, theme, profile, reminders });
+  };
+ 
+  const handleDownloadPreserved = () => {
+    downloadPreservedData(listPreservedRecords());
+  };
+ 
+  const handleRetrySave = () => {
+    reportSave('theme', saveTheme(theme));
+    reportSave('profile', saveProfile(profile));
+    reportSave('draft', saveDraft(draft));
+    reportSave('drawer', saveStubDrawer(stubs));
+    reportSave('reminders', saveReminderPrefs(reminders));
+  };
+ 
+  const handleRestoreBackup = (backup: ParsedBackup, includeSettings: boolean): boolean => {
+    const { data } = backup;
+    const { merged, added } = mergeStubs(stubs, data.stubs);
+    if (added > 0) {
+      const saved = saveStubDrawer(merged);
+      reportSave('drawer', saved);
+      if (!saved) return false;
+      setStubs(merged);
+    }
+    // An unfinished day is only brought back onto a blank one.
+    const isBlankDay = !draft.torn && !hasUnfinishedWork(draft);
+    if (isBlankDay && data.draft && hasUnfinishedWork(data.draft)) {
+      setDraft(data.draft);
+    }
+    if (includeSettings) {
+      if (data.theme) setTheme(data.theme);
+      if (data.profile) setProfile({ ...data.profile, onboarded: true });
+      if (data.reminders) setReminders(data.reminders);
+    }
+    return true;
   };
  
   const toggleSound = () => {
@@ -696,6 +745,14 @@ export default function App() {
       </header>
  
       <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-7">
+        <StorageAlerts
+          problems={storageProblems}
+          saveFailed={failedSaves.size > 0}
+          onDownloadPreserved={handleDownloadPreserved}
+          onDownloadBackup={handleDownloadBackup}
+          onRetrySave={handleRetrySave}
+        />
+ 
         {isOverdue && (
           <div
             role="status"
@@ -752,7 +809,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleStartNewStub(true)}
-                className="stub-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold"
+                className="stub-press inline-flex min-h-[44px] items-center gap-1 rounded-md px-3 text-[11px] font-semibold"
                 style={{
                   backgroundColor: 'var(--stub-accent)',
                   color: '#FFFFFF',
@@ -766,7 +823,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handlePrintStub}
-                className="stub-press inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold"
+                className="stub-press inline-flex min-h-[44px] items-center gap-1 rounded-md px-3 text-[11px] font-semibold"
                 style={{
                   backgroundColor: 'var(--stub-ui-surface-alt)',
                   color: 'var(--stub-ui-text)',
@@ -983,10 +1040,21 @@ export default function App() {
         onExportPng={handleExportPng}
         onCopyText={handleCopyText}
         copiedStubId={copiedId}
+        footer={
+          <BackupPanel
+            stubs={stubs}
+            hasPreservedData={storageProblems.some((problem) => problem.preserved)}
+            onDownload={handleDownloadBackup}
+            onDownloadPreserved={handleDownloadPreserved}
+            onRestore={handleRestoreBackup}
+          />
+        }
       />
  
       <OfflineIndicator />
     </div>
   );
-}
+}/
+
+ 
  
