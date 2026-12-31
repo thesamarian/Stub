@@ -1,5 +1,5 @@
 import { Archive, ArrowLeft, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SavedStub, ThemeConfig } from '../types';
 import { ReceiptStub } from './ReceiptStub';
  
@@ -14,6 +14,8 @@ interface StubDrawerProps {
   onExportPng: (stub: SavedStub) => void;
   onCopyText: (stub: SavedStub) => void;
   copiedStubId: string | null;
+  /** Shown under the receipt list. */
+  footer: ReactNode;
 }
  
 export function StubDrawer({
@@ -27,6 +29,7 @@ export function StubDrawer({
   onExportPng,
   onCopyText,
   copiedStubId,
+  footer,
 }: StubDrawerProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
@@ -317,9 +320,11 @@ export function StubDrawer({
               ))}
             </ul>
           )}
+          {!selectedStub && footer}
         </div>
       </div>
     </div>
   );
 }
+ 
  
