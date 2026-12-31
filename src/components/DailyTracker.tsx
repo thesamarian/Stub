@@ -2,7 +2,7 @@ import { Check, Lock, Plus, Printer, RotateCcw, Unlock, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MISS_REASON_PRESETS } from '../constants/themes';
 import type { ClaimItem, SideQuest } from '../types';
-
+ 
 interface DailyTrackerProps {
   displayDate: string;
   locked: boolean;
@@ -21,7 +21,7 @@ interface DailyTrackerProps {
   onPrintStub: () => void;
   onStartNewStub: () => void;
 }
-
+ 
 export function DailyTracker({
   displayDate,
   locked,
@@ -44,7 +44,7 @@ export function DailyTracker({
   const [questInput, setQuestInput] = useState('');
   const [missTargetId, setMissTargetId] = useState<string | null>(null);
   const [customMissInput, setCustomMissInput] = useState('');
-
+ 
   const handleClaimSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = claimInput.trim();
@@ -52,7 +52,7 @@ export function DailyTracker({
     onAddClaim(trimmed);
     setClaimInput('');
   };
-
+ 
   const handleQuestSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = questInput.trim();
@@ -60,7 +60,7 @@ export function DailyTracker({
     onAddSideQuest(trimmed);
     setQuestInput('');
   };
-
+ 
   const handleCustomMissSubmit = (e: FormEvent, claimId: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -70,10 +70,10 @@ export function DailyTracker({
     setCustomMissInput('');
     setMissTargetId(null);
   };
-
+ 
   const doneCount = claims.filter((c) => c.status === 'done').length;
   const missedCount = claims.filter((c) => c.status === 'missed').length;
-
+ 
   return (
     <section
       aria-label="Today's Ledger"
@@ -99,7 +99,7 @@ export function DailyTracker({
                 : 'Reality Check'}
           </h1>
         </div>
-
+ 
         {locked && !printed && !torn && (
           <button
             type="button"
@@ -114,7 +114,7 @@ export function DailyTracker({
             <span>Edit</span>
           </button>
         )}
-
+ 
         {torn && (
           <button
             type="button"
@@ -131,7 +131,7 @@ export function DailyTracker({
           </button>
         )}
       </div>
-
+ 
       {!locked && (
         <div className="space-y-3">
           <form onSubmit={handleClaimSubmit} className="flex gap-2">
@@ -177,7 +177,7 @@ export function DailyTracker({
               <span className="hidden sm:inline">Add</span>
             </button>
           </form>
-
+ 
           {claims.length > 0 && (
             <ul
               className="divide-y"
@@ -216,7 +216,7 @@ export function DailyTracker({
               ))}
             </ul>
           )}
-
+ 
           {claims.length > 0 && (
             <button
               type="button"
@@ -235,25 +235,25 @@ export function DailyTracker({
           )}
         </div>
       )}
-
+ 
       {locked && (
         <div className="space-y-4">
           <div
-            className="flex items-center justify-between text-xs"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
             style={{ color: 'var(--stub-ui-muted)' }}
           >
             <span>Tap item for DONE · or mark MISSED</span>
-            <span className="font-mono tabular-nums">
+            <span className="font-mono whitespace-nowrap tabular-nums">
               {doneCount} done · {missedCount} missed
             </span>
           </div>
-
+ 
           <ul className="space-y-2.5">
             {claims.map((claim, idx) => {
               const isDone = claim.status === 'done';
               const isMissed = claim.status === 'missed';
               const showReasonPicker = missTargetId === claim.id;
-
+ 
               return (
                 <li
                   key={claim.id}
@@ -321,7 +321,7 @@ export function DailyTracker({
                         )}
                       </div>
                     </button>
-
+ 
                     {!torn && (
                       <button
                         type="button"
@@ -351,7 +351,7 @@ export function DailyTracker({
                       </button>
                     )}
                   </div>
-
+ 
                   {showReasonPicker && !torn && (
                     <div
                       className="animate-item-in space-y-2 border-t p-2.5"
@@ -388,7 +388,7 @@ export function DailyTracker({
                           );
                         })}
                       </div>
-
+ 
                       <form
                         onSubmit={(e) => handleCustomMissSubmit(e, claim.id)}
                         className="flex gap-1.5"
@@ -400,7 +400,7 @@ export function DailyTracker({
                           maxLength={48}
                           placeholder="Or type a custom reason..."
                           aria-label="Custom miss reason"
-                          className="min-h-[42px] flex-1 rounded-lg border px-3 text-xs outline-none"
+                          className="min-h-[42px] min-w-0 flex-1 rounded-lg border px-3 text-xs outline-none"
                           style={{
                             backgroundColor: 'var(--stub-ui-surface)',
                             borderColor: 'var(--stub-ui-border)',
@@ -410,7 +410,7 @@ export function DailyTracker({
                         <button
                           type="submit"
                           disabled={!customMissInput.trim()}
-                          className="stub-press min-h-[42px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40"
+                          className="stub-press min-h-[42px] shrink-0 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40"
                           style={{
                             backgroundColor: 'var(--stub-accent)',
                             color: '#FFFFFF',
@@ -425,7 +425,7 @@ export function DailyTracker({
               );
             })}
           </ul>
-
+ 
           <div
             className="border-t pt-4"
             style={{ borderColor: 'var(--stub-ui-border)' }}
@@ -441,7 +441,7 @@ export function DailyTracker({
                 {sideQuests.length} logged
               </span>
             </div>
-
+ 
             {!torn && (
               <form onSubmit={handleQuestSubmit} className="mt-2.5 flex gap-2">
                 <input
@@ -474,7 +474,7 @@ export function DailyTracker({
                 </button>
               </form>
             )}
-
+ 
             {sideQuests.length > 0 && (
               <ul className="mt-2.5 space-y-1.5">
                 {sideQuests.map((quest, idx) => (
@@ -511,7 +511,7 @@ export function DailyTracker({
               </ul>
             )}
           </div>
-
+ 
           {!printed && !torn && (
             <button
               type="button"
@@ -531,3 +531,4 @@ export function DailyTracker({
     </section>
   );
 }
+ 
