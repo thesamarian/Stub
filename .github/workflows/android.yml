@@ -33,11 +33,11 @@ jobs:
           test -n "$KEYSTORE_BASE64" || { echo "Secret STUB_KEYSTORE_BASE64 is missing"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/stub.jks"
 
-      - name: Build signed APK
+      - name: Run tests and build signed APK
         env:
           STUB_KEYSTORE_FILE: ${{ runner.temp }}/stub.jks
           STUB_KEYSTORE_PASSWORD: ${{ secrets.STUB_KEYSTORE_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon testDebugUnitTest assembleRelease
 
       - name: Verify signature
         run: |
@@ -48,3 +48,13 @@ jobs:
           name: stub-v2-test-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Keep test report and database schema
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stub-v2-test-report
+          path: |
+            android/app/build/reports/tests
+            android/app/schemas
+          if-no-files-found: warn
