@@ -90,6 +90,27 @@ class StubRepository(
         outcome.copy(settingsPending = !applyPendingSettings())
     }
 
+    suspend fun saveDraft(draft: Draft) = lock.withLock {
+        dao.saveDraft(DraftEntity(json = JsonCodec.encodeDraft(draft)))
+    }
+
+    /** The receipt and the torn day are written together or not at all. */
+    suspend fun tear(receipt: Receipt, tornDraft: Draft) = lock.withLock {
+        database.withTransaction {
+            val added = listOf(receipt)
+            dao.insertReceipts(added.map { it.toEntity() })
+            dao.insertClaims(added.flatMap { it.claimEntities() })
+            dao.insertSideQuests(added.flatMap { it.sideQuestEntities() })
+            dao.saveDraft(DraftEntity(json = JsonCodec.encodeDraft(tornDraft)))
+            beforeCommit()
+        }
+    }
+
+    suspend fun setSoundMuted(muted: Boolean) = lock.withLock {
+        applyPendingSettings()
+        settingsStore.write(settingsStore.read().copy(soundMuted = muted))
+    }
+
     private suspend fun receipts(): List<Receipt> = dao.receipts().map { it.toReceipt() }
 
     private suspend fun restoreDraft(incoming: Draft?, today: String): Boolean {

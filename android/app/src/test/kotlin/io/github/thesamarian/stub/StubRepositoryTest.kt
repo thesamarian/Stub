@@ -9,6 +9,7 @@ import io.github.thesamarian.stub.data.StubRepository
 import io.github.thesamarian.stub.data.db.StubDatabase
 import io.github.thesamarian.stub.domain.AppSettings
 import io.github.thesamarian.stub.domain.ImportPlanner
+import io.github.thesamarian.stub.domain.StubRules
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -114,6 +115,26 @@ class StubRepositoryTest {
         settings.failWrites = false
         reopen()
         assertEquals("TESTER", repository().snapshot(today).settings.moniker)
+    }
+
+    @Test
+    fun aTearIsSavedWhole() = runBlocking<Unit> {
+        val receipt = backup.receipts.first()
+        val torn = StubRules.emptyDraft(today).copy(torn = true, tornReceipt = receipt)
+        repository().tear(receipt, torn)
+        reopen()
+        val snapshot = repository().snapshot(today)
+        assertEquals(listOf(receipt), snapshot.receipts)
+        assertEquals(torn, snapshot.draft)
+    }
+
+    @Test
+    fun anInterruptedTearSavesNothing() = runBlocking<Unit> {
+        val receipt = backup.receipts.first()
+        val torn = StubRules.emptyDraft(today).copy(torn = true, tornReceipt = receipt)
+        val failing = repository { throw IllegalStateException("Interrupted") }
+        assertTrue(runCatching { failing.tear(receipt, torn) }.isFailure)
+        assertTrue(repository().snapshot(today).isEmpty)
     }
 
     @Test

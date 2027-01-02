@@ -76,7 +76,7 @@ fun ImportScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item {
-                    Text("Stub 2 data check", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Drawer (data view)", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text("TEST BUILD $version", color = Accent, fontFamily = FontFamily.Monospace)
                 }
                 item {

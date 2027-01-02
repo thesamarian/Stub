@@ -45,6 +45,10 @@ class ImportViewModel(application: Application) : AndroidViewModel(application) 
         runTask("Could not read the data on this phone.") { refresh() }
     }
 
+    fun reload() {
+        runTask("Could not read the data on this phone.") { refresh() }
+    }
+
     fun readBackup(uri: Uri) {
         runTask("Could not read that file. Nothing was changed.") {
             val bytes = readFile(uri)
