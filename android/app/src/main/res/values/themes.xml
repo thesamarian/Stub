@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Stub" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/stub_backdrop</item>
+    </style>
+    <color name="stub_backdrop">#0D0D0F</color>
+</resources>
